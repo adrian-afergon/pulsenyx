@@ -5,14 +5,14 @@
 > Next.js App Router, integrating with backend PlaceService via API route.
 
 ## Checklist
-- [ ] Setup Next.js with TypeScript, Tailwind, Biome | Context: Project foundation | AC: next.config, tailwind.config, biome.json configured with scientific theme colors
-- [ ] Create directory structure | Context: Hexagonal Architecture frontend | AC: src/app/[locale], src/components/ui, src/components/features exist
-- [ ] Define Place domain types | Context: Frontend domain layer | AC: Place, PlaceStatus, Coordinates types match backend contract
-- [ ] Create PlaceCard component | Context: UI layer | AC: Semantic HTML article with accessible ARIA labels, status badges, CSS Modules styling
-- [ ] Create PlaceGrid component | Context: UI layer | AC: Responsive grid layout (1/2/3 cols), loading/error states, CSS Modules
-- [ ] Create Observatory page | Context: Application entry | AC: Server Component fetches from API route, renders metadata and PlaceGrid
-- [ ] Implement API integration adapter | Context: Infrastructure layer | AC: Fetch wrapper handles Either responses, maps to frontend types
-- [ ] Add SEO metadata | Context: Observatory page | AC: Static metadata with title, description, Open Graph tags
+- [x] Setup Next.js with TypeScript, Tailwind, Biome | Context: Project foundation | AC: next.config, tailwind.config, biome.json configured with scientific theme colors
+- [x] Create directory structure | Context: Hexagonal Architecture frontend | AC: src/app/[locale], src/components/ui, src/components/features exist
+- [x] Define Place domain types | Context: Frontend domain layer | AC: Place, PlaceStatus, Coordinates types match backend contract
+- [x] Create PlaceCard component | Context: UI layer | AC: Semantic HTML article with accessible ARIA labels, status badges, CSS Modules styling
+- [x] Create PlaceGrid component | Context: UI layer | AC: Responsive grid layout (1/2/3 cols), loading/error states, CSS Modules
+- [x] Create Observatory page | Context: Application entry | AC: Server Component fetches from API route, renders metadata and PlaceGrid
+- [x] Implement API integration adapter | Context: Infrastructure layer | AC: Fetch wrapper handles Either responses, maps to frontend types
+- [x] Add SEO metadata | Context: Observatory page | AC: Static metadata with title, description, Open Graph tags
 
 ## Plan
 Domain → Place types → define interface matching backend (id/name/description/status/coordinates)
