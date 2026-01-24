@@ -1,0 +1,128 @@
+.card {
+  background: linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%);
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.card:hover {
+  border-color: #14b8a6;
+  box-shadow: 0 8px 16px rgba(20, 184, 166, 0.12);
+  transform: translateY(-2px);
+}
+
+.card:focus-within {
+  outline: 2px solid #14b8a6;
+  outline-offset: 2px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  flex: 1;
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.statusActive {
+  background-color: #ccfbf1;
+  color: #0d3d3a;
+  border: 1px solid #5eead4;
+}
+
+.statusWarning {
+  background-color: #fef3c7;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}
+
+.statusInactive {
+  background-color: #e2e8f0;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.description {
+  color: #475569;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.coordinates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  background-color: rgba(20, 184, 166, 0.05);
+  border-radius: 6px;
+  border-left: 3px solid #14b8a6;
+}
+
+.coordinateItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coordinateLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.coordinateValue {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #0d9488;
+  font-family: "Monaco", "Courier New", monospace;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 1.125rem;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .statusBadge {
+    align-self: flex-start;
+  }
+
+  .coordinates {
+    grid-template-columns: 1fr;
+  }
+}
