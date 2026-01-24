@@ -16,7 +16,7 @@ export class MockPlaceRepository implements IPlaceRepository {
     this.places = [
       Place.create(
         "teide-1",
-        "Mount Teide",
+        "Teide",
         "Spain's highest peak at 3,718 meters. A UNESCO World Heritage Site with stunning volcanic landscapes and clear night skies perfect for stargazing.",
         PlaceStatus.ACTIVE,
         Coordinates.create(28.2722, -16.6431)
@@ -30,21 +30,21 @@ export class MockPlaceRepository implements IPlaceRepository {
       ),
       Place.create(
         "anaga-1",
-        "Anaga Mountains",
+        "Anaga",
         "Ancient laurel forests and dramatic cliffs in the northeast part of the island. A biodiverse region with several hiking trails and coastal views.",
         PlaceStatus.ACTIVE,
         Coordinates.create(28.5506, -16.1917)
       ),
       Place.create(
         "los-cristianos-1",
-        "Los Cristianos Beach",
+        "Los Cristianos",
         "Popular sandy beach on the southern coast with calm waters, beachfront restaurants, and water sports facilities.",
         PlaceStatus.WARNING,
         Coordinates.create(28.0342, -16.7331)
       ),
       Place.create(
         "masca-1",
-        "Masca Village",
+        "Masca",
         "Charming village nestled in a ravine with traditional Canarian architecture, scenic mountain views, and a famous hiking trail to the beach.",
         PlaceStatus.INACTIVE,
         Coordinates.create(28.35, -16.8358)
