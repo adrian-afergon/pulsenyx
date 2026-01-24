@@ -1,1 +1,1 @@
-export type { IPlaceRepository } from "./IPlaceRepository";
+export type { PlaceRepository } from "./PlaceRepository";

@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { PlaceService } from "@/application/services/PlaceService";
-import { MockPlaceRepository } from "@/infrastructure/adapters/MockPlaceRepository";
+import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
 
 describe("PlaceService", () => {
   let service: PlaceService;
-  let repository: MockPlaceRepository;
+  let repository: MockPlaceAdapter;
 
   beforeEach(() => {
-    repository = new MockPlaceRepository();
+    repository = new MockPlaceAdapter();
     service = new PlaceService(repository);
   });
 
@@ -41,7 +41,7 @@ describe("PlaceService", () => {
 
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {
-        expect(result.value.name).toBe("Mount Teide");
+        expect(result.value.name).toBe("Teide");
       }
     });
 

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { PlaceService } from "@/application/services/PlaceService";
-import { MockPlaceRepository } from "@/infrastructure/adapters/MockPlaceRepository";
+import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
 
-const placeRepository = new MockPlaceRepository();
+const placeRepository = new MockPlaceAdapter();
 const placeService = new PlaceService(placeRepository);
 
 export async function GET() {

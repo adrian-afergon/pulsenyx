@@ -5,7 +5,7 @@ import type { Place } from "../Place";
  * PlaceRepository port interface
  * Defines the boundary for place data access
  */
-export interface IPlaceRepository {
+export interface PlaceRepository {
   getAll(): Promise<Either<Error, Place[]>>;
   getById(id: string): Promise<Either<Error, Place>>;
 }

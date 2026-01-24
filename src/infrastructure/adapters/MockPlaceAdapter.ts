@@ -1,4 +1,4 @@
-import type { IPlaceRepository } from "@/domain/ports/IPlaceRepository";
+import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
 import { Coordinates } from "@/domain/Coordinates";
 import { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
@@ -9,7 +9,7 @@ import { Either as EitherModule } from "@/infrastructure/Either";
  * MockPlaceRepository adapter
  * Infrastructure layer implementation with realistic Tenerife locations
  */
-export class MockPlaceRepository implements IPlaceRepository {
+export class MockPlaceAdapter implements PlaceRepository {
   private places: Place[];
 
   constructor() {
