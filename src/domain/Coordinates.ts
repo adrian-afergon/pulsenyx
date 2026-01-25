@@ -25,4 +25,11 @@ export class Coordinates {
   equals(other: Coordinates): boolean {
     return this.latitude === other.latitude && this.longitude === other.longitude;
   }
+
+  toDTO(): { latitude: number; longitude: number } {
+    return {
+      latitude: this.latitude,
+      longitude: this.longitude,
+    };
+  }
 }

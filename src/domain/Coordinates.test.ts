@@ -53,3 +53,43 @@ describe("Coordinates Value Object", () => {
     expect(west.longitude).toBe(-180);
   });
 });
+
+describe("Coordinates toDTO", () => {
+  it("should convert to DTO with latitude and longitude", () => {
+    const coords = new Coordinates(28.2722, -16.6431);
+    const dto = coords.toDTO();
+
+    expect(dto).toEqual({
+      latitude: 28.2722,
+      longitude: -16.6431,
+    });
+  });
+
+  it("should return plain object (not Coordinates instance)", () => {
+    const coords = new Coordinates(28.2722, -16.6431);
+    const dto = coords.toDTO();
+
+    expect(dto).not.toBeInstanceOf(Coordinates);
+    expect(Object.getPrototypeOf(dto)).toEqual(Object.prototype);
+  });
+
+  it("should be serializable to JSON", () => {
+    const coords = new Coordinates(28.2722, -16.6431);
+    const dto = coords.toDTO();
+    const json = JSON.stringify(dto);
+
+    expect(json).toBe('{"latitude":28.2722,"longitude":-16.6431}');
+  });
+
+  it("should work with edge case coordinates", () => {
+    const north = new Coordinates(90, 0);
+    const south = new Coordinates(-90, 0);
+    const east = new Coordinates(0, 180);
+    const west = new Coordinates(0, -180);
+
+    expect(north.toDTO()).toEqual({ latitude: 90, longitude: 0 });
+    expect(south.toDTO()).toEqual({ latitude: -90, longitude: 0 });
+    expect(east.toDTO()).toEqual({ latitude: 0, longitude: 180 });
+    expect(west.toDTO()).toEqual({ latitude: 0, longitude: -180 });
+  });
+});

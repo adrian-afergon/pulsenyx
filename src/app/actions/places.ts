@@ -2,10 +2,9 @@
 
 import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
 import { auth } from "@/auth";
-import type { Place } from "@/domain/Place";
+import type { PlaceDTO } from "@/domain/types";
 import { PrismaPlaceAdapter } from "@/infrastructure/adapters/PrismaPlaceAdapter";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import type { SerializedResult } from "@/infrastructure/serialization";
 import { CreatePlaceSchema } from "@/infrastructure/validation/place-schema";
 
 /**
@@ -14,11 +13,17 @@ import { CreatePlaceSchema } from "@/infrastructure/validation/place-schema";
  */
 export async function createPlace(
   formData: Record<string, unknown>
-): Promise<Either<Error, Place>> {
+): Promise<SerializedResult<PlaceDTO>> {
   // Validate session
   const session = await auth();
   if (!session?.user?.id) {
-    return EitherModule.left(new Error("Unauthorized: Session not found"));
+    return {
+      success: false,
+      error: {
+        message: "Unauthorized: Session not found",
+        name: "AuthError",
+      },
+    };
   }
 
   try {
@@ -32,12 +37,38 @@ export async function createPlace(
     // Execute use case
     const result = await useCase.execute(validatedInput, session.user.id);
 
-    return result;
+    // Serialize Either result and convert Place to DTO
+    if (result.isRight()) {
+      return {
+        success: true,
+        data: result.value.toDTO(),
+      };
+    } else {
+      return {
+        success: false,
+        error: {
+          message: result.value.message,
+          name: result.value.name,
+        },
+      };
+    }
   } catch (error) {
     if (error instanceof Error) {
-      return EitherModule.left(error);
+      return {
+        success: false,
+        error: {
+          message: error.message,
+          name: error.name,
+        },
+      };
     }
-    return EitherModule.left(new Error("Failed to create place"));
+    return {
+      success: false,
+      error: {
+        message: "Failed to create place",
+        name: "UnknownError",
+      },
+    };
   }
 }
 
@@ -45,11 +76,17 @@ export async function createPlace(
  * Server Action to fetch user's places
  * Returns only places owned by authenticated user
  */
-export async function getUserPlaces(): Promise<Either<Error, Place[]>> {
+export async function getUserPlaces(): Promise<SerializedResult<PlaceDTO[]>> {
   // Validate session
   const session = await auth();
   if (!session?.user?.id) {
-    return EitherModule.left(new Error("Unauthorized: Session not found"));
+    return {
+      success: false,
+      error: {
+        message: "Unauthorized: Session not found",
+        name: "AuthError",
+      },
+    };
   }
 
   try {
@@ -59,11 +96,41 @@ export async function getUserPlaces(): Promise<Either<Error, Place[]>> {
     // Fetch user's places
     const result = await repository.getUserPlaces(session.user.id);
 
-    return result;
+    // Serialize Either result and convert Place[] to PlaceDTO[]
+    if (result.isRight()) {
+      return {
+        success: true,
+        data: result.value.map((place) => place.toDTO()),
+      };
+    } else {
+      return {
+        success: false,
+        error: {
+          message: result.value.message,
+          name: result.value.name,
+        },
+      };
+    }
   } catch (error) {
     if (error instanceof Error) {
-      return EitherModule.left(error);
+      return {
+        success: false,
+        error: {
+          message: error.message,
+          name: error.name,
+        },
+      };
     }
-    return EitherModule.left(new Error("Failed to fetch user places"));
+    return {
+      success: false,
+      error: {
+        message: "Failed to fetch user places",
+        name: "UnknownError",
+      },
+    };
   }
 }
+
+// Export types for client code
+export type { PlaceDTO } from "@/domain/types";
+export type { SerializedResult } from "@/infrastructure/serialization";
