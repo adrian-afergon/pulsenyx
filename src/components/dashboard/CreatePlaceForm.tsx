@@ -71,11 +71,11 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
         visibility: formData.visibility,
       });
 
-      if (result.isLeft()) {
+      if (!result.success) {
         const errorToast: ToastMessage = {
           id: `error-${Date.now()}`,
           type: "error",
-          message: result.value.message || "Failed to create place",
+          message: result.error?.message || "Failed to create place",
         };
         onError?.(errorToast);
       } else {
