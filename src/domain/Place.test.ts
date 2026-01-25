@@ -197,6 +197,7 @@ describe("Place toDTO", () => {
         latitude: 28.2722,
         longitude: -16.6431,
       },
+      metricsData: null,
     });
   });
 

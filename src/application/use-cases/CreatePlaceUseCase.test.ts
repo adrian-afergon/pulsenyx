@@ -1,16 +1,42 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
+import { PlaceStatus } from "@/domain/PlaceStatus";
 import { PlaceVisibility } from "@/domain/PlaceVisibility";
+import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
 import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
+import { Either } from "@/infrastructure/Either";
+
+// Mock MetricsRepository implementation
+class MockMetricsRepository implements MetricsRepository {
+  private shouldFail = false;
+  private metricsData = '{"temperature": 20, "humidity": 60}';
+
+  setFail(fail: boolean) {
+    this.shouldFail = fail;
+  }
+
+  setMetricsData(data: string) {
+    this.metricsData = data;
+  }
+
+  async getMetricsForPlace(_placeId: string): Promise<Either<Error, string>> {
+    if (this.shouldFail) {
+      return Either.left(new Error("Failed to fetch metrics"));
+    }
+    return Either.right(this.metricsData);
+  }
+}
 
 describe("CreatePlaceUseCase", () => {
   let useCase: CreatePlaceUseCase;
-  let repository: MockPlaceAdapter;
+  let placeRepository: MockPlaceAdapter;
+  let metricsRepository: MockMetricsRepository;
   const userId = "test-user-123";
 
   beforeEach(() => {
-    repository = new MockPlaceAdapter();
-    useCase = new CreatePlaceUseCase(repository);
+    placeRepository = new MockPlaceAdapter();
+    metricsRepository = new MockMetricsRepository();
+    useCase = new CreatePlaceUseCase(placeRepository, metricsRepository);
   });
 
   describe("execute", () => {
@@ -33,6 +59,8 @@ describe("CreatePlaceUseCase", () => {
         expect(place.coordinates.latitude).toBe(40.7128);
         expect(place.coordinates.longitude).toBe(-74.006);
         expect(place.visibility).toBe(PlaceVisibility.PUBLIC);
+        expect(place.status).toBe(PlaceStatus.ACTIVE);
+        expect(place.metricsData).toBeDefined();
         expect(place.id).toBeDefined();
       }
     });
@@ -87,7 +115,7 @@ describe("CreatePlaceUseCase", () => {
       if (createResult.isRight()) {
         const createdPlace = createResult.value;
         // Verify we can retrieve the user's places
-        const userPlacesResult = await repository.getUserPlaces(userId);
+        const userPlacesResult = await placeRepository.getUserPlaces(userId);
 
         expect(userPlacesResult.isRight()).toBe(true);
         if (userPlacesResult.isRight()) {
@@ -156,10 +184,69 @@ describe("CreatePlaceUseCase", () => {
       expect(result1.isRight()).toBe(true);
       expect(result2.isRight()).toBe(true);
 
-      const userPlacesResult = await repository.getUserPlaces(userId);
+      const userPlacesResult = await placeRepository.getUserPlaces(userId);
       expect(userPlacesResult.isRight()).toBe(true);
       if (userPlacesResult.isRight()) {
         expect(userPlacesResult.value.length).toBe(2);
+      }
+    });
+
+    it("should return ACTIVE status and metrics data on successful metrics fetch", async () => {
+      metricsRepository.setMetricsData('{"temp": 25, "humidity": 65}');
+
+      const input = {
+        name: "Metrics Test Place",
+        description: "Testing metrics integration",
+        latitude: 40.7128,
+        longitude: -74.006,
+        visibility: PlaceVisibility.PUBLIC,
+      };
+
+      const result = await useCase.execute(input, userId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const place = result.value;
+        expect(place.status).toBe(PlaceStatus.ACTIVE);
+        expect(place.metricsData).toBe('{"temp": 25, "humidity": 65}');
+      }
+    });
+
+    it("should return error when metrics fetch fails", async () => {
+      metricsRepository.setFail(true);
+
+      const input = {
+        name: "Metrics Failure Place",
+        description: "Testing metrics failure",
+        latitude: 40.7128,
+        longitude: -74.006,
+        visibility: PlaceVisibility.PUBLIC,
+      };
+
+      const result = await useCase.execute(input, userId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.message).toContain("Failed to fetch metrics");
+      }
+    });
+
+    it("should include metricsData in toDTO output", async () => {
+      const input = {
+        name: "DTO Metrics Place",
+        description: "Testing DTO serialization",
+        latitude: 40.7128,
+        longitude: -74.006,
+        visibility: PlaceVisibility.PUBLIC,
+      };
+
+      const result = await useCase.execute(input, userId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const place = result.value;
+        const dto = place.toDTO();
+        expect(dto.metricsData).toBeDefined();
       }
     });
   });

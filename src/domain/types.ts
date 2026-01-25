@@ -11,10 +11,11 @@ export interface PlaceDTO {
   id: string;
   name: string;
   description: string;
-  status: "active" | "inactive" | "warning";
+  status: "active" | "inactive" | "warning" | "obtaining_metrics";
   visibility: "PUBLIC" | "PRIVATE";
   coordinates: {
     latitude: number;
     longitude: number;
   };
+  metricsData?: string | null;
 }

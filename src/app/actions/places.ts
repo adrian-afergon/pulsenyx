@@ -3,6 +3,7 @@
 import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
 import { auth } from "@/auth";
 import type { PlaceDTO } from "@/domain/types";
+import { HttpMetricsAdapter } from "@/infrastructure/adapters/HttpMetricsAdapter";
 import { PrismaPlaceAdapter } from "@/infrastructure/adapters/PrismaPlaceAdapter";
 import type { SerializedResult } from "@/infrastructure/serialization";
 import { CreatePlaceSchema } from "@/infrastructure/validation/place-schema";
@@ -32,7 +33,8 @@ export async function createPlace(
 
     // Instantiate adapter and use case
     const repository = new PrismaPlaceAdapter();
-    const useCase = new CreatePlaceUseCase(repository);
+    const metricsRepository = new HttpMetricsAdapter();
+    const useCase = new CreatePlaceUseCase(repository, metricsRepository);
 
     // Execute use case
     const result = await useCase.execute(validatedInput, session.user.id);

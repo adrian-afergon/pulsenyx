@@ -14,6 +14,7 @@ export interface IPlace {
   status: PlaceStatus;
   coordinates: Coordinates;
   visibility: PlaceVisibility;
+  metricsData?: string | null;
 }
 
 export class Place implements IPlace {
@@ -23,6 +24,7 @@ export class Place implements IPlace {
   readonly status: PlaceStatus;
   readonly coordinates: Coordinates;
   readonly visibility: PlaceVisibility;
+  readonly metricsData: string | null;
 
   constructor(
     id: string,
@@ -30,7 +32,8 @@ export class Place implements IPlace {
     description: string,
     status: PlaceStatus,
     coordinates: Coordinates,
-    visibility: PlaceVisibility
+    visibility: PlaceVisibility,
+    metricsData: string | null = null
   ) {
     if (!id || id.trim().length === 0) {
       throw new Error("Place id cannot be empty");
@@ -48,6 +51,7 @@ export class Place implements IPlace {
     this.status = status;
     this.coordinates = coordinates;
     this.visibility = visibility;
+    this.metricsData = metricsData;
   }
 
   static create(
@@ -56,9 +60,10 @@ export class Place implements IPlace {
     description: string,
     status: PlaceStatus,
     coordinates: Coordinates,
-    visibility: PlaceVisibility
+    visibility: PlaceVisibility,
+    metricsData: string | null = null
   ): Place {
-    return new Place(id, name, description, status, coordinates, visibility);
+    return new Place(id, name, description, status, coordinates, visibility, metricsData);
   }
 
   toDTO(): PlaceDTO {
@@ -69,6 +74,7 @@ export class Place implements IPlace {
       status: this.status,
       visibility: this.visibility,
       coordinates: this.coordinates.toDTO(),
+      metricsData: this.metricsData,
     };
   }
 }

@@ -23,7 +23,8 @@ export class PrismaPlaceAdapter implements PlaceRepository {
           place.description,
           place.status as PlaceStatus,
           Coordinates.create(place.latitude, place.longitude),
-          place.visibility as PlaceVisibility
+          place.visibility as PlaceVisibility,
+          place.metricsData
         )
       );
 
@@ -51,7 +52,8 @@ export class PrismaPlaceAdapter implements PlaceRepository {
         place.description,
         place.status as PlaceStatus,
         Coordinates.create(place.latitude, place.longitude),
-        place.visibility as PlaceVisibility
+        place.visibility as PlaceVisibility,
+        place.metricsData
       );
 
       return EitherModule.right(domainPlace);
@@ -64,8 +66,18 @@ export class PrismaPlaceAdapter implements PlaceRepository {
 
   async save(place: Place, ownerId: string): Promise<Either<Error, void>> {
     try {
-      await prisma.place.create({
-        data: {
+      await prisma.place.upsert({
+        where: { id: place.id },
+        update: {
+          name: place.name,
+          description: place.description,
+          status: place.status,
+          latitude: place.coordinates.latitude,
+          longitude: place.coordinates.longitude,
+          visibility: place.visibility,
+          metricsData: place.metricsData,
+        },
+        create: {
           id: place.id,
           name: place.name,
           description: place.description,
@@ -73,6 +85,7 @@ export class PrismaPlaceAdapter implements PlaceRepository {
           latitude: place.coordinates.latitude,
           longitude: place.coordinates.longitude,
           visibility: place.visibility,
+          metricsData: place.metricsData,
           ownerId: ownerId,
         },
       });
@@ -96,7 +109,8 @@ export class PrismaPlaceAdapter implements PlaceRepository {
           place.description,
           place.status as PlaceStatus,
           Coordinates.create(place.latitude, place.longitude),
-          place.visibility as PlaceVisibility
+          place.visibility as PlaceVisibility,
+          place.metricsData
         )
       );
 
@@ -121,7 +135,8 @@ export class PrismaPlaceAdapter implements PlaceRepository {
           place.description,
           place.status as PlaceStatus,
           Coordinates.create(place.latitude, place.longitude),
-          place.visibility as PlaceVisibility
+          place.visibility as PlaceVisibility,
+          place.metricsData
         )
       );
 
