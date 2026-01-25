@@ -8,4 +8,6 @@ import type { Place } from "../Place";
 export interface PlaceRepository {
   getAll(): Promise<Either<Error, Place[]>>;
   getById(id: string): Promise<Either<Error, Place>>;
+  save(place: Place, ownerId: string): Promise<Either<Error, void>>;
+  getUserPlaces(userId: string): Promise<Either<Error, Place[]>>;
 }

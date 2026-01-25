@@ -1,7 +1,8 @@
-import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
 import { Coordinates } from "@/domain/Coordinates";
 import { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
+import { PlaceVisibility } from "@/domain/PlaceVisibility";
+import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
 import type { Either } from "@/infrastructure/Either";
 import { Either as EitherModule } from "@/infrastructure/Either";
 
@@ -11,6 +12,7 @@ import { Either as EitherModule } from "@/infrastructure/Either";
  */
 export class MockPlaceAdapter implements PlaceRepository {
   private places: Place[];
+  private placesWithOwner: Map<string, { place: Place; ownerId: string }> = new Map();
 
   constructor() {
     this.places = [
@@ -19,35 +21,40 @@ export class MockPlaceAdapter implements PlaceRepository {
         "Teide",
         "Spain's highest peak at 3,718 meters. A UNESCO World Heritage Site with stunning volcanic landscapes and clear night skies perfect for stargazing.",
         PlaceStatus.ACTIVE,
-        Coordinates.create(28.2722, -16.6431)
+        Coordinates.create(28.2722, -16.6431),
+        PlaceVisibility.PUBLIC
       ),
       Place.create(
         "puerto-colon-1",
         "Puerto Colón",
         "A picturesque fishing village on the southern coast of Tenerife known for its beautiful harbor, fresh seafood restaurants, and marina facilities.",
         PlaceStatus.ACTIVE,
-        Coordinates.create(28.0422, -16.7544)
+        Coordinates.create(28.0422, -16.7544),
+        PlaceVisibility.PUBLIC
       ),
       Place.create(
         "anaga-1",
         "Anaga",
         "Ancient laurel forests and dramatic cliffs in the northeast part of the island. A biodiverse region with several hiking trails and coastal views.",
         PlaceStatus.ACTIVE,
-        Coordinates.create(28.5506, -16.1917)
+        Coordinates.create(28.5506, -16.1917),
+        PlaceVisibility.PUBLIC
       ),
       Place.create(
         "los-cristianos-1",
         "Los Cristianos",
         "Popular sandy beach on the southern coast with calm waters, beachfront restaurants, and water sports facilities.",
         PlaceStatus.WARNING,
-        Coordinates.create(28.0342, -16.7331)
+        Coordinates.create(28.0342, -16.7331),
+        PlaceVisibility.PUBLIC
       ),
       Place.create(
         "masca-1",
         "Masca",
         "Charming village nestled in a ravine with traditional Canarian architecture, scenic mountain views, and a famous hiking trail to the beach.",
         PlaceStatus.INACTIVE,
-        Coordinates.create(28.35, -16.8358)
+        Coordinates.create(28.35, -16.8358),
+        PlaceVisibility.PUBLIC
       ),
     ];
   }
@@ -72,6 +79,28 @@ export class MockPlaceAdapter implements PlaceRepository {
     } catch (error) {
       return EitherModule.left(
         error instanceof Error ? error : new Error("Unknown error occurred")
+      );
+    }
+  }
+
+  async save(place: Place, ownerId: string): Promise<Either<Error, void>> {
+    try {
+      this.placesWithOwner.set(place.id, { place, ownerId });
+      return EitherModule.right(undefined);
+    } catch (error) {
+      return EitherModule.left(error instanceof Error ? error : new Error("Failed to save place"));
+    }
+  }
+
+  async getUserPlaces(userId: string): Promise<Either<Error, Place[]>> {
+    try {
+      const userPlaces = Array.from(this.placesWithOwner.values())
+        .filter((item) => item.ownerId === userId)
+        .map((item) => item.place);
+      return EitherModule.right(userPlaces);
+    } catch (error) {
+      return EitherModule.left(
+        error instanceof Error ? error : new Error("Failed to fetch user places")
       );
     }
   }
