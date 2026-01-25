@@ -5,24 +5,24 @@ Integrate with metrics-simulator service via HTTP adapter implementing
 MetricsRepository port. Expose Server Action to request place metrics CSV.
 
 ## Checklist
-- [ ] Define MetricsRepository port interface | Context: boundary for metric
+- [x] Define MetricsRepository port interface | Context: boundary for metric
   data access following hexagonal architecture | AC: interface exports
   getMetricsForPlace returning Either<Error, string>
-- [ ] Create PlaceMetrics value object | Context: domain model wrapping CSV
+- [x] Create PlaceMetrics value object | Context: domain model wrapping CSV
   data with placeId | AC: immutable class with validation, toDTO method
-- [ ] Implement HttpMetricsAdapter | Context: infrastructure adapter calling
+- [x] Implement HttpMetricsAdapter | Context: infrastructure adapter calling
   simulator via fetch with 15s timeout | AC: POST to
   http://metrics-simulator:4000/metrics, handles network errors
-- [ ] Create GetPlaceMetricsUseCase | Context: application orchestration layer
+- [x] Create GetPlaceMetricsUseCase | Context: application orchestration layer
   validating placeId format | AC: calls repository, returns Either with typed
   errors (InvalidPlaceId, NetworkError, SimulatorTimeout)
-- [ ] Add Server Action requestPlaceMetrics | Context: Next.js entry point for
+- [x] Add Server Action requestPlaceMetrics | Context: Next.js entry point for
   client requests | AC: validates session, calls use case, serializes result
-- [ ] Create MetricsError union type | Context: explicit domain error handling
+- [x] Create MetricsError union type | Context: explicit domain error handling
   | AC: discriminated union with NetworkError, SimulatorTimeout, InvalidPlace
-- [ ] Write tests for HttpMetricsAdapter | Context: verify retry logic and
+- [x] Write tests for HttpMetricsAdapter | Context: verify retry logic and
   timeout handling | AC: mocks fetch, asserts 10s+ response time handled
-- [ ] Write tests for GetPlaceMetricsUseCase | Context: business rule
+- [x] Write tests for GetPlaceMetricsUseCase | Context: business rule
   documentation | AC: describes "Given invalid placeId, Then returns
   InvalidPlaceId error"
 
