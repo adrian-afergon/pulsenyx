@@ -14,7 +14,8 @@
     "format": "biome format .",
     "format:check": "biome format . --write",
     "test": "vitest",
-    "test:ui": "vitest --ui"
+    "test:ui": "vitest --ui",
+    "prisma:migrate": "npx prisma migrate dev --name init_auth"
   },
   "repository": {
     "type": "git",
