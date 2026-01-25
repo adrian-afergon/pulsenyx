@@ -1,6 +1,7 @@
 "use client";
 
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import styles from "./MapView.module.css";
 
