@@ -5,28 +5,28 @@
 > Places and view their existing Places list.
 
 ## Checklist
-- [ ] Create Dashboard page with auth protection | Context: Protected route
+- [x] Create Dashboard page with auth protection | Context: Protected route
       at `/dashboard` using NextAuth session | AC: Unauthenticated users
       redirect to login; authenticated users see page
-- [ ] Build CreatePlaceForm component | Context: Form with Name, Description,
+- [x] Build CreatePlaceForm component | Context: Form with Name, Description,
       Lat, Long, Visibility fields | AC: All fields validated; Status defaults
       to Active; form submission calls server action
-- [ ] Implement createPlace server action | Context: Wrapper for backend API
+- [x] Implement createPlace server action | Context: Wrapper for backend API
       createPlace endpoint | AC: POST to `/api/places` with form data;
       returns success/error Result type; revalidates dashboard data
-- [ ] Create PlaceList component for dashboard | Context: Display user's
+- [x] Create PlaceList component for dashboard | Context: Display user's
       places using SWR | AC: Fetches from getUserPlaces endpoint; shows empty
       state if no places; reuses PlaceCard component
-- [ ] Add Dashboard link to UserDropdown | Context: New menu item between
+- [x] Add Dashboard link to UserDropdown | Context: New menu item between
       user info and Sign Out | AC: Link to `/dashboard` visible only when
       authenticated; styled consistently with existing menu
-- [ ] Wire SWR adapter for getUserPlaces | Context: Infrastructure layer for
+- [x] Wire SWR adapter for getUserPlaces | Context: Infrastructure layer for
       data fetching | AC: usePlaces() hook returns user's places with loading/
       error states; implements proper cache invalidation
-- [ ] Create PlaceVisibility enum selector | Context: Radio/select input for
+- [x] Create PlaceVisibility enum selector | Context: Radio/select input for
       Public/Private | AC: Defaults to Public; accessible labels; maps to
       backend visibility values
-- [ ] Add success/error toast notifications | Context: Feedback after place
+- [x] Add success/error toast notifications | Context: Feedback after place
       creation | AC: Success shows place name; error shows user-friendly
       message; auto-dismiss after 3s
 
