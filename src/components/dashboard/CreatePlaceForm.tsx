@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { mutate } from "swr";
 import { createPlace } from "@/app/actions/places";
+import { LocationPicker } from "@/components/ui/LocationPicker";
 import type { ToastMessage } from "@/components/ui/Toast";
+import type { Coordinates } from "@/domain/Coordinates";
 import { PlaceVisibility } from "@/domain/PlaceVisibility";
 import styles from "./CreatePlaceForm.module.css";
 import { PlaceVisibilitySelector } from "./PlaceVisibilitySelector";
@@ -23,8 +25,7 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    latitude: "",
-    longitude: "",
+    coordinates: null as Coordinates | null,
     visibility: PlaceVisibility.PUBLIC,
   });
 
@@ -43,21 +44,24 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
     }));
   };
 
+  const handleLocationChange = (coords: Coordinates) => {
+    setFormData((prev) => ({
+      ...prev,
+      coordinates: coords,
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      // Convert coordinates to numbers
-      const lat = parseFloat(formData.latitude);
-      const lng = parseFloat(formData.longitude);
-
-      // Validate coordinates
-      if (isNaN(lat) || isNaN(lng)) {
+      // Validate coordinates are set
+      if (!formData.coordinates) {
         const errorToast: ToastMessage = {
           id: `error-${Date.now()}`,
           type: "error",
-          message: "Invalid coordinates",
+          message: "Please select a location on the map",
         };
         onError?.(errorToast);
         setIsSubmitting(false);
@@ -67,8 +71,8 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
       const result = await createPlace({
         name: formData.name,
         description: formData.description,
-        latitude: lat,
-        longitude: lng,
+        latitude: formData.coordinates.latitude,
+        longitude: formData.coordinates.longitude,
         visibility: formData.visibility,
       });
 
@@ -94,8 +98,7 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
         setFormData({
           name: "",
           description: "",
-          latitude: "",
-          longitude: "",
+          coordinates: null,
           visibility: PlaceVisibility.PUBLIC,
         });
       }
@@ -155,47 +158,10 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
         <span className={styles.helperText}>{formData.description.length}/500</span>
       </div>
 
-      {/* Coordinates */}
-      <div className={styles.coordinatesGrid}>
-        <div className={styles.formGroup}>
-          <label htmlFor="latitude" className={styles.label}>
-            Latitude *
-          </label>
-          <input
-            type="number"
-            id="latitude"
-            name="latitude"
-            value={formData.latitude}
-            onChange={handleInputChange}
-            placeholder="-90 to 90"
-            required
-            step="0.0001"
-            min="-90"
-            max="90"
-            className={styles.input}
-            aria-required="true"
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label htmlFor="longitude" className={styles.label}>
-            Longitude *
-          </label>
-          <input
-            type="number"
-            id="longitude"
-            name="longitude"
-            value={formData.longitude}
-            onChange={handleInputChange}
-            placeholder="-180 to 180"
-            required
-            step="0.0001"
-            min="-180"
-            max="180"
-            className={styles.input}
-            aria-required="true"
-          />
-        </div>
+      {/* Location Picker */}
+      <div className={styles.formGroup}>
+        <div className={styles.label}>Select Location on Map *</div>
+        <LocationPicker value={formData.coordinates} onChange={handleLocationChange} />
       </div>
 
       {/* Visibility Selector */}
