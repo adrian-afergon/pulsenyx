@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { PlaceCard } from "@/components/ui/PlaceCard";
 import { PlaceGrid } from "@/components/ui/PlaceGrid";
+import { Coordinates } from "@/domain/Coordinates";
 import { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
-import { Coordinates } from "@/domain/Coordinates";
+import { PlaceVisibility } from "@/domain/PlaceVisibility";
 
 describe("PlaceCard Component", () => {
   const mockPlace = Place.create(
@@ -11,7 +12,8 @@ describe("PlaceCard Component", () => {
     "Test Place",
     "This is a test place",
     PlaceStatus.ACTIVE,
-    Coordinates.create(40.7128, -74.006)
+    Coordinates.create(40.7128, -74.006),
+    PlaceVisibility.PUBLIC
   );
 
   it("should render a place card with correct data", () => {
@@ -25,7 +27,8 @@ describe("PlaceCard Component", () => {
       "Active Place",
       "Active place description",
       PlaceStatus.ACTIVE,
-      Coordinates.create(0, 0)
+      Coordinates.create(0, 0),
+      PlaceVisibility.PUBLIC
     );
 
     const inactivePlace = Place.create(
@@ -33,7 +36,8 @@ describe("PlaceCard Component", () => {
       "Inactive Place",
       "Inactive place description",
       PlaceStatus.INACTIVE,
-      Coordinates.create(0, 0)
+      Coordinates.create(0, 0),
+      PlaceVisibility.PUBLIC
     );
 
     const warningPlace = Place.create(
@@ -41,7 +45,8 @@ describe("PlaceCard Component", () => {
       "Warning Place",
       "Warning place description",
       PlaceStatus.WARNING,
-      Coordinates.create(0, 0)
+      Coordinates.create(0, 0),
+      PlaceVisibility.PUBLIC
     );
 
     expect(PlaceCard({ place: activePlace })).toBeDefined();
@@ -57,21 +62,24 @@ describe("PlaceGrid Component", () => {
       "Place One",
       "Description one",
       PlaceStatus.ACTIVE,
-      Coordinates.create(40.7128, -74.006)
+      Coordinates.create(40.7128, -74.006),
+      PlaceVisibility.PUBLIC
     ),
     Place.create(
       "place-2",
       "Place Two",
       "Description two",
       PlaceStatus.WARNING,
-      Coordinates.create(34.0522, -118.2437)
+      Coordinates.create(34.0522, -118.2437),
+      PlaceVisibility.PUBLIC
     ),
     Place.create(
       "place-3",
       "Place Three",
       "Description three",
       PlaceStatus.INACTIVE,
-      Coordinates.create(41.8781, -87.6298)
+      Coordinates.create(41.8781, -87.6298),
+      PlaceVisibility.PUBLIC
     ),
   ];
 

@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
+import { beforeEach, describe, expect, it } from "vitest";
 import { PlaceStatus } from "@/domain/PlaceStatus";
+import { PlaceVisibility } from "@/domain/PlaceVisibility";
+import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
 
 describe("MockPlaceAdapter", () => {
   let adapter: MockPlaceAdapter;
@@ -95,6 +96,48 @@ describe("MockPlaceAdapter", () => {
         expect(place.description).toBeDefined();
         expect(place.status).toBeDefined();
         expect(place.coordinates).toBeDefined();
+      }
+    });
+  });
+
+  describe("getPublicPlaces", () => {
+    it("should return only PUBLIC places", async () => {
+      const result = await adapter.getPublicPlaces();
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const places = result.value;
+        expect(places.length).toBeGreaterThanOrEqual(5);
+        places.forEach((place) => {
+          expect(place.visibility).toBe(PlaceVisibility.PUBLIC);
+        });
+      }
+    });
+
+    it("should exclude PRIVATE places from results", async () => {
+      const result = await adapter.getPublicPlaces();
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const places = result.value;
+        const hasPrivate = places.some((p) => p.visibility === PlaceVisibility.PRIVATE);
+        expect(hasPrivate).toBe(false);
+      }
+    });
+
+    it("should return places with all required fields", async () => {
+      const result = await adapter.getPublicPlaces();
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const places = result.value;
+        places.forEach((place) => {
+          expect(place.id).toBeDefined();
+          expect(place.name).toBeDefined();
+          expect(place.description).toBeDefined();
+          expect(place.visibility).toBe(PlaceVisibility.PUBLIC);
+          expect(place.coordinates).toBeDefined();
+        });
       }
     });
   });

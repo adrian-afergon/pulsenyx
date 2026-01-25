@@ -104,4 +104,17 @@ export class MockPlaceAdapter implements PlaceRepository {
       );
     }
   }
+
+  async getPublicPlaces(): Promise<Either<Error, Place[]>> {
+    try {
+      const publicPlaces = this.places.filter(
+        (place) => place.visibility === PlaceVisibility.PUBLIC
+      );
+      return EitherModule.right(publicPlaces);
+    } catch (error) {
+      return EitherModule.left(
+        error instanceof Error ? error : new Error("Failed to fetch public places")
+      );
+    }
+  }
 }

@@ -6,7 +6,7 @@ Limit the Observatory page to display only "PUBLIC" places. This ensures private
 ## Slices (in implementation order)
 | # | Slice | User Value | Status | Dependencies |
 |---|-------|------------|--------|--------------|
-| 1 | filter-public-places | Observatory shows only public content. | pending | - |
+| 1 | filter-public-places | Observatory shows only public content. | done | - |
 
 ## Architecture Notes
 - **Repository**: Add `getPublicPlaces()` method to `PlaceRepository` interface.

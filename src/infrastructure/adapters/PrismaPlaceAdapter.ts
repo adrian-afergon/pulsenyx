@@ -107,4 +107,29 @@ export class PrismaPlaceAdapter implements PlaceRepository {
       );
     }
   }
+
+  async getPublicPlaces(): Promise<Either<Error, Place[]>> {
+    try {
+      const places = await prisma.place.findMany({
+        where: { visibility: "PUBLIC" },
+      });
+
+      const domainPlaces = places.map((place) =>
+        Place.create(
+          place.id,
+          place.name,
+          place.description,
+          place.status as PlaceStatus,
+          Coordinates.create(place.latitude, place.longitude),
+          place.visibility as PlaceVisibility
+        )
+      );
+
+      return EitherModule.right(domainPlaces);
+    } catch (error) {
+      return EitherModule.left(
+        error instanceof Error ? error : new Error("Failed to fetch public places")
+      );
+    }
+  }
 }

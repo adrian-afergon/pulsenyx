@@ -6,7 +6,7 @@ Fix the "only plain objects" error when passing Server Action results to Client 
 ## Slices (in implementation order)
 | # | Slice | User Value | Status | Dependencies |
 |---|-------|------------|--------|--------------|
-| 1 | fix-serialization | Dashboard loads without errors. | pending | - |
+| 1 | fix-serialization | Dashboard loads without errors. | done | - |
 
 ## Architecture Notes
 - **Problem**: Next.js Server Actions return class instances (`Either`, `Place`), but Client Components (via SWR) expect plain JSON.

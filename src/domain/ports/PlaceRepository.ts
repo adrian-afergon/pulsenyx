@@ -10,4 +10,5 @@ export interface PlaceRepository {
   getById(id: string): Promise<Either<Error, Place>>;
   save(place: Place, ownerId: string): Promise<Either<Error, void>>;
   getUserPlaces(userId: string): Promise<Either<Error, Place[]>>;
+  getPublicPlaces(): Promise<Either<Error, Place[]>>;
 }

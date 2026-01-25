@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Either } from "@/infrastructure/Either";
 
 describe("Either Monad", () => {
@@ -13,10 +13,10 @@ describe("Either Monad", () => {
     });
 
     it("should fold with onLeft function", () => {
-      const left = Either.left(new Error("Test error"));
+      const left = Either.left<Error, string>(new Error("Test error"));
       const result = left.fold(
-        (e) => `Error: ${e.message}`,
-        (v) => `Value: ${v}`
+        (e: Error) => `Error: ${e.message}`,
+        (v: string) => `Value: ${v}`
       );
 
       expect(result).toBe("Error: Test error");
@@ -31,15 +31,15 @@ describe("Either Monad", () => {
     });
 
     it("should mapLeft and transform error", () => {
-      const left = Either.left(new Error("Test error"));
-      const mapped = left.mapLeft((e) => new Error(`Wrapped: ${e.message}`));
+      const left = Either.left<Error, string>(new Error("Test error"));
+      const mapped = left.mapLeft((e: Error) => new Error(`Wrapped: ${e.message}`));
 
       expect(mapped.isLeft()).toBe(true);
       expect((mapped.value as Error).message).toBe("Wrapped: Test error");
     });
 
     it("should return fallback with getOrElse", () => {
-      const left = Either.left(new Error("Test error"));
+      const left = Either.left<Error, string>(new Error("Test error"));
       const result = left.getOrElse("fallback");
 
       expect(result).toBe("fallback");
@@ -56,18 +56,18 @@ describe("Either Monad", () => {
     });
 
     it("should fold with onRight function", () => {
-      const right = Either.right(42);
+      const right = Either.right<number, Error>(42);
       const result = right.fold(
-        (e) => `Error: ${e.message}`,
-        (v) => `Value: ${v}`
+        (e: Error) => `Error: ${e.message}`,
+        (v: number) => `Value: ${v}`
       );
 
       expect(result).toBe("Value: 42");
     });
 
     it("should map and apply function", () => {
-      const right = Either.right(10);
-      const mapped = right.map((v) => v * 2);
+      const right = Either.right<number, Error>(10);
+      const mapped = right.map((v: number) => v * 2);
 
       expect(mapped.isRight()).toBe(true);
       expect(mapped.value).toBe(20);
@@ -82,16 +82,18 @@ describe("Either Monad", () => {
     });
 
     it("should flatMap with another Either", () => {
-      const right = Either.right(10);
-      const result = right.flatMap((v) => Either.right(v * 2));
+      const right = Either.right<number, Error>(10);
+      const result = right.flatMap((v: number) => Either.right<number, Error>(v * 2));
 
       expect(result.isRight()).toBe(true);
       expect(result.value).toBe(20);
     });
 
     it("should flatMap returning Left", () => {
-      const right = Either.right(10);
-      const result = right.flatMap(() => Either.left(new Error("Computation failed")));
+      const right = Either.right<number, Error>(10);
+      const result = right.flatMap(() =>
+        Either.left<Error, number>(new Error("Computation failed"))
+      );
 
       expect(result.isLeft()).toBe(true);
       expect((result.value as Error).message).toBe("Computation failed");

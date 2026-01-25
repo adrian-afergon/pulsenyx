@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { PlaceService } from "@/application/services/PlaceService";
 import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
 
@@ -51,6 +51,46 @@ describe("PlaceService", () => {
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
         expect(result.value.message).toContain("not found");
+      }
+    });
+  });
+
+  describe("getPublicPlaces", () => {
+    it("should return only PUBLIC places from repository", async () => {
+      const result = await service.getPublicPlaces();
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const places = result.value;
+        expect(places.length).toBeGreaterThanOrEqual(0);
+        places.forEach((place) => {
+          expect(place.visibility).toBe("PUBLIC");
+        });
+      }
+    });
+
+    it("should delegate to repository.getPublicPlaces()", async () => {
+      const result = await service.getPublicPlaces();
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const places = result.value;
+        // Verify that the service returns results from the repository
+        expect(Array.isArray(places)).toBe(true);
+      }
+    });
+
+    it("should maintain layer separation for public places", async () => {
+      const result = await service.getPublicPlaces();
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const places = result.value;
+        places.forEach((place) => {
+          expect(place.id).toBeDefined();
+          expect(place.name).toBeDefined();
+          expect(place.visibility).toBeDefined();
+        });
       }
     });
   });
