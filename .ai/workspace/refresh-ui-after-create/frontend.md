@@ -5,14 +5,14 @@
 > creation to refresh PlaceList without manual page reload.
 
 ## Checklist
-- [ ] Import mutate from SWR in CreatePlaceForm | Context: need global mutate
+- [x] Import mutate from SWR in CreatePlaceForm | Context: need global mutate
   to invalidate "user-places" cache | AC: import statement added
-- [ ] Call mutate("user-places") after successful creation | Context: SWR
+- [x] Call mutate("user-places") after successful creation | Context: SWR
   cache must revalidate to show new place | AC: new place appears in list
   immediately after toast
-- [ ] Verify mutate triggers before form reset | Context: timing matters for
+- [x] Verify mutate triggers before form reset | Context: timing matters for
   UX consistency | AC: list updates then form clears
-- [ ] Test error path does NOT trigger mutate | Context: failed creation
+- [x] Test error path does NOT trigger mutate | Context: failed creation
   should not invalidate valid cache | AC: list unchanged on error
 
 ## Plan

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { mutate } from "swr";
 import { createPlace } from "@/app/actions/places";
 import type { ToastMessage } from "@/components/ui/Toast";
 import { PlaceVisibility } from "@/domain/PlaceVisibility";
@@ -85,6 +86,9 @@ export function CreatePlaceForm({ onSuccess, onError }: CreatePlaceFormProps) {
           message: `Place "${formData.name}" created successfully`,
         };
         onSuccess?.(successToast);
+
+        // Invalidate SWR cache to refresh the places list
+        await mutate("user-places");
 
         // Reset form
         setFormData({
