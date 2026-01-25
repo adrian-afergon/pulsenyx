@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
 import { auth } from "@/auth";
 import type { PlaceDTO } from "@/domain/types";
@@ -41,6 +42,7 @@ export async function createPlace(
 
     // Serialize Either result and convert Place to DTO
     if (result.isRight()) {
+      revalidatePath("/dashboard");
       return {
         success: true,
         data: result.value.toDTO(),
