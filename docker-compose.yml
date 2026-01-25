@@ -20,8 +20,8 @@ services:
 
   metrics-simulator:
     build:
-      context: ./metrics-simulator
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: packages/metrics-simulator/Dockerfile
     container_name: pulsenyx-metrics-simulator
     ports:
       - "4000:4000"

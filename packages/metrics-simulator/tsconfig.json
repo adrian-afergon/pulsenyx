@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "module": "ES2020",
+    "moduleResolution": "node",
+    "noEmit": false
+  },
+  "include": ["src"],
+  "exclude": ["node_modules"]
+}
