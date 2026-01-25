@@ -14,8 +14,9 @@ export function LoginButton() {
 
   return (
     <button
+      type={"button"}
       onClick={handleClick}
-      className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+      className="px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition-colors"
       aria-label="Sign in with Google"
     >
       Sign In

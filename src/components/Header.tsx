@@ -14,10 +14,13 @@ export async function Header() {
   const session = await auth();
 
   return (
-    <header className="w-full border-b border-gray-200 bg-white">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+    <header className="w-full bg-gradient-to-r from-slate-900 to-teal-900 shadow-lg">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between" style={{ margin: '0 auto' }}>
         {/* Logo */}
-        <Link href="/" className="text-2xl font-bold text-teal-600">
+        <Link
+          href="/"
+          className="text-2xl font-bold text-teal-500 hover:text-teal-400 transition-colors"
+        >
           Pulsenyx
         </Link>
 
