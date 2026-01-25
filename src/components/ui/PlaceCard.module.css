@@ -1,3 +1,16 @@
+.link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+}
+
+.link:focus-visible {
+  outline: 2px solid #14b8a6;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
 .card {
   background: linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%);
   border: 2px solid #cbd5e1;
@@ -105,6 +118,19 @@
 }
 
 @media (max-width: 640px) {
+  .link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    outline: none;
+  }
+
+  .link:focus-visible {
+    outline: 2px solid #14b8a6;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
   .card {
     padding: 16px;
     gap: 12px;

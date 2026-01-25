@@ -1,5 +1,7 @@
 import type { Coordinates } from "./Coordinates";
 import type { PlaceStatus } from "./PlaceStatus";
+import type { PlaceVisibility } from "./PlaceVisibility";
+import type { PlaceDTO } from "./types";
 
 /**
  * Place entity
@@ -11,6 +13,8 @@ export interface IPlace {
   description: string;
   status: PlaceStatus;
   coordinates: Coordinates;
+  visibility: PlaceVisibility;
+  metricsData?: string | null;
 }
 
 export class Place implements IPlace {
@@ -19,13 +23,17 @@ export class Place implements IPlace {
   readonly description: string;
   readonly status: PlaceStatus;
   readonly coordinates: Coordinates;
+  readonly visibility: PlaceVisibility;
+  readonly metricsData: string | null;
 
   constructor(
     id: string,
     name: string,
     description: string,
     status: PlaceStatus,
-    coordinates: Coordinates
+    coordinates: Coordinates,
+    visibility: PlaceVisibility,
+    metricsData: string | null = null
   ) {
     if (!id || id.trim().length === 0) {
       throw new Error("Place id cannot be empty");
@@ -42,6 +50,8 @@ export class Place implements IPlace {
     this.description = description;
     this.status = status;
     this.coordinates = coordinates;
+    this.visibility = visibility;
+    this.metricsData = metricsData;
   }
 
   static create(
@@ -49,8 +59,22 @@ export class Place implements IPlace {
     name: string,
     description: string,
     status: PlaceStatus,
-    coordinates: Coordinates
+    coordinates: Coordinates,
+    visibility: PlaceVisibility,
+    metricsData: string | null = null
   ): Place {
-    return new Place(id, name, description, status, coordinates);
+    return new Place(id, name, description, status, coordinates, visibility, metricsData);
+  }
+
+  toDTO(): PlaceDTO {
+    return {
+      id: this.id,
+      name: this.name,
+      description: this.description,
+      status: this.status,
+      visibility: this.visibility,
+      coordinates: this.coordinates.toDTO(),
+      metricsData: this.metricsData,
+    };
   }
 }

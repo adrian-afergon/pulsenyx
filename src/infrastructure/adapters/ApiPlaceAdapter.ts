@@ -11,7 +11,8 @@ interface PlaceDTO {
   id: string;
   name: string;
   description: string;
-  status: "active" | "inactive" | "warning";
+  status: "ACTIVE" | "INACTIVE" | "WARNING";
+  visibility: "PUBLIC" | "PRIVATE";
   coordinates: {
     latitude: number;
     longitude: number;

@@ -1,4 +1,5 @@
 import type { Either } from "@/infrastructure/Either";
+import type { PlaceError } from "../errors/PlaceError";
 import type { Place } from "../Place";
 
 /**
@@ -7,5 +8,8 @@ import type { Place } from "../Place";
  */
 export interface PlaceRepository {
   getAll(): Promise<Either<Error, Place[]>>;
-  getById(id: string): Promise<Either<Error, Place>>;
+  getById(id: string, userId?: string): Promise<Either<PlaceError, Place>>;
+  save(place: Place, ownerId: string): Promise<Either<Error, void>>;
+  getUserPlaces(userId: string): Promise<Either<Error, Place[]>>;
+  getPublicPlaces(): Promise<Either<Error, Place[]>>;
 }

@@ -3,7 +3,8 @@
  * Represents the status of a place
  */
 export enum PlaceStatus {
-  ACTIVE = "active",
-  INACTIVE = "inactive",
-  WARNING = "warning",
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  WARNING = "WARNING",
+  OBTAINING_METRICS = "OBTAINING_METRICS",
 }

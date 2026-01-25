@@ -6,13 +6,15 @@ interface PlaceGridProps {
   places: IPlace[];
   isLoading?: boolean;
   error?: string | null;
+  basePath?: string;
 }
 
 /**
  * PlaceGrid component - UI component for displaying a responsive grid of places
  * Handles loading and error states with semantic HTML and accessibility
+ * Supports optional navigation via basePath prop
  */
-export function PlaceGrid({ places, isLoading = false, error = null }: PlaceGridProps) {
+export function PlaceGrid({ places, isLoading = false, error = null, basePath }: PlaceGridProps) {
   if (error) {
     return (
       <div
@@ -57,7 +59,7 @@ export function PlaceGrid({ places, isLoading = false, error = null }: PlaceGrid
     <div className={styles.grid} role="list" aria-label={`Grid of ${places.length} places`}>
       {places.map((place) => (
         <div key={place.id} role="listitem">
-          <PlaceCard place={place} />
+          <PlaceCard place={place} href={basePath ? `${basePath}/${place.id}` : undefined} />
         </div>
       ))}
     </div>

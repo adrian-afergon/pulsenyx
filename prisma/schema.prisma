@@ -13,6 +13,19 @@ datasource db {
   provider = "postgresql"
 }
 
+// Enums
+enum PlaceVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum PlaceStatus {
+  ACTIVE
+  INACTIVE
+  WARNING
+  OBTAINING_METRICS
+}
+
 // NextAuth models
 model User {
   id            String    @id @default(cuid())
@@ -22,6 +35,7 @@ model User {
   image         String?
   accounts      Account[]
   sessions      Session[]
+  places        Place[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -62,4 +76,22 @@ model VerificationToken {
   expires    DateTime
 
   @@id([identifier, token])
+}
+
+// Place model
+model Place {
+  id          String          @id @default(cuid())
+  name        String
+  description String
+  status      PlaceStatus     @default(ACTIVE)
+  latitude    Float
+  longitude   Float
+  visibility  PlaceVisibility
+  metricsData String?
+  ownerId     String?
+  owner       User?           @relation(fields: [ownerId], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([ownerId])
 }

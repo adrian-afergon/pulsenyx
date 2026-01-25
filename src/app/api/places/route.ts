@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { PlaceService } from "@/application/services/PlaceService";
-import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
+import { PrismaPlaceAdapter } from "@/infrastructure/adapters/PrismaPlaceAdapter";
 
-const placeRepository = new MockPlaceAdapter();
+const placeRepository = new PrismaPlaceAdapter();
 const placeService = new PlaceService(placeRepository);
 
 export async function GET() {
-  const result = await placeService.getAll();
+  const result = await placeService.getPublicPlaces();
 
   if (result.isLeft()) {
     return NextResponse.json({ error: result.value.message }, { status: 500 });
@@ -20,6 +20,7 @@ export async function GET() {
         name: place.name,
         description: place.description,
         status: place.status,
+        visibility: place.visibility,
         coordinates: {
           latitude: place.coordinates.latitude,
           longitude: place.coordinates.longitude,

@@ -1,16 +1,19 @@
+import Link from "next/link";
 import type { IPlace } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
 import styles from "./PlaceCard.module.css";
 
 interface PlaceCardProps {
   place: IPlace;
+  href?: string;
 }
 
 /**
  * PlaceCard component - UI component for displaying a place
  * Semantic HTML article with accessible ARIA labels and status badges
+ * Can be wrapped in a Link if href prop is provided for navigation
  */
-export function PlaceCard({ place }: PlaceCardProps) {
+export function PlaceCard({ place, href }: PlaceCardProps) {
   const getStatusBadgeColor = (status: PlaceStatus): string => {
     switch (status) {
       case PlaceStatus.ACTIVE:
@@ -28,8 +31,8 @@ export function PlaceCard({ place }: PlaceCardProps) {
     return status.charAt(0).toUpperCase() + status.slice(1);
   };
 
-  return (
-    <article className={styles.card} aria-label={`${place.name} place card`} role="article">
+  const articleElement = (
+    <article className={styles.card} aria-label={`${place.name} place card`}>
       {/* Header with title and status badge */}
       <div className={styles.header}>
         <h2 className={styles.title}>{place.name}</h2>
@@ -49,10 +52,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
       <section className={styles.coordinates} aria-label="Location coordinates">
         <div className={styles.coordinateItem}>
           <span className={styles.coordinateLabel}>Latitude:</span>
-          <span
-            className={styles.coordinateValue}
-            aria-label={`Latitude ${place.coordinates.latitude}`}
-          >
+          <span className={styles.coordinateValue} title={`Latitude ${place.coordinates.latitude}`}>
             {place.coordinates.latitude.toFixed(4)}°
           </span>
         </div>
@@ -60,7 +60,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
           <span className={styles.coordinateLabel}>Longitude:</span>
           <span
             className={styles.coordinateValue}
-            aria-label={`Longitude ${place.coordinates.longitude}`}
+            title={`Longitude ${place.coordinates.longitude}`}
           >
             {place.coordinates.longitude.toFixed(4)}°
           </span>
@@ -68,4 +68,14 @@ export function PlaceCard({ place }: PlaceCardProps) {
       </section>
     </article>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className={styles.link}>
+        {articleElement}
+      </Link>
+    );
+  }
+
+  return articleElement;
 }

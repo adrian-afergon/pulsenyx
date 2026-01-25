@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { PlaceGrid } from "@/components/ui/PlaceGrid";
 import { Coordinates } from "@/domain/Coordinates";
 import { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceGrid } from "@/components/ui/PlaceGrid";
+import type { PlaceStatus } from "@/domain/PlaceStatus";
+import type { PlaceVisibility } from "@/domain/PlaceVisibility";
 import { getPlacesFromApi } from "@/infrastructure/adapters/ApiPlaceAdapter";
 import styles from "./page.module.css";
 
@@ -38,7 +39,8 @@ export default async function ObservatoryPage() {
         dto.name,
         dto.description,
         dto.status as PlaceStatus,
-        Coordinates.create(dto.coordinates.latitude, dto.coordinates.longitude)
+        Coordinates.create(dto.coordinates.latitude, dto.coordinates.longitude),
+        dto.visibility as PlaceVisibility
       )
     );
   }
