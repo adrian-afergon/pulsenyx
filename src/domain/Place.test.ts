@@ -191,7 +191,7 @@ describe("Place toDTO", () => {
       id: "teide-1",
       name: "Mount Teide",
       description: "A beautiful mountain",
-      status: "active",
+      status: "ACTIVE",
       visibility: "PUBLIC",
       coordinates: {
         latitude: 28.2722,
@@ -248,7 +248,7 @@ describe("Place toDTO", () => {
 
     expect(json).toContain('"id":"teide-1"');
     expect(json).toContain('"name":"Mount Teide"');
-    expect(json).toContain('"status":"active"');
+    expect(json).toContain('"status":"ACTIVE"');
     expect(json).toContain('"visibility":"PUBLIC"');
     expect(json).toContain('"latitude":28.2722');
     expect(json).toContain('"longitude":-16.6431');
@@ -282,9 +282,9 @@ describe("Place toDTO", () => {
       PlaceVisibility.PUBLIC
     ).toDTO();
 
-    expect(active.status).toBe("active");
-    expect(inactive.status).toBe("inactive");
-    expect(warning.status).toBe("warning");
+    expect(active.status).toBe("ACTIVE");
+    expect(inactive.status).toBe("INACTIVE");
+    expect(warning.status).toBe("WARNING");
   });
 
   it("should support all visibility types in DTO", () => {

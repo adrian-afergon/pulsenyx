@@ -27,7 +27,7 @@ export class CreatePlaceUseCase {
   constructor(
     private repository: PlaceRepository,
     private metricsRepository: MetricsRepository
-  ) {}
+  ) { }
 
   async execute(input: CreatePlaceInput, userId: string): Promise<Either<Error, Place>> {
     try {
@@ -79,7 +79,6 @@ export class CreatePlaceUseCase {
       if (updateResult.isLeft()) {
         return EitherModule.left(updateResult.value);
       }
-
       return EitherModule.right(place);
     } catch (error) {
       return EitherModule.left(

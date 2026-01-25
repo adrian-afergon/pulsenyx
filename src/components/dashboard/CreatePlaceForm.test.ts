@@ -21,7 +21,7 @@ describe("CreatePlaceForm - Result Handling", () => {
         id: "place-1",
         name: "New Place",
         description: "A newly created place",
-        status: "active",
+        status: "ACTIVE",
         visibility: "PUBLIC",
         coordinates: {
           latitude: 48.8566,
@@ -85,7 +85,7 @@ describe("CreatePlaceForm - Result Handling", () => {
           id: "1",
           name: "Test",
           description: "desc",
-          status: "active",
+          status: "ACTIVE",
           visibility: "PUBLIC",
           coordinates: { latitude: 0, longitude: 0 },
         },
@@ -115,7 +115,7 @@ describe("CreatePlaceForm - Result Handling", () => {
           id: "place-123",
           name: "Eiffel Tower",
           description: "Iconic Paris landmark",
-          status: "active",
+          status: "ACTIVE",
           visibility: "PUBLIC",
           coordinates: {
             latitude: 48.8584,
@@ -174,7 +174,7 @@ describe("CreatePlaceForm - Result Handling", () => {
           id: "1",
           name: "Place",
           description: "desc",
-          status: "active",
+          status: "ACTIVE",
           visibility: "PUBLIC",
           coordinates: { latitude: 0, longitude: 0 },
         },
@@ -200,7 +200,7 @@ describe("CreatePlaceForm - Result Handling", () => {
           id: "place-obtaining",
           name: "Place Obtaining Metrics",
           description: "Status is obtaining_metrics during metrics fetch",
-          status: "obtaining_metrics",
+          status: "OBTAINING_METRICS",
           visibility: "PUBLIC",
           coordinates: {
             latitude: 48.8566,
@@ -212,7 +212,7 @@ describe("CreatePlaceForm - Result Handling", () => {
 
       // TypeScript compilation is verification that the type is supported
       expect(resultWithObtainingStatus.success).toBe(true);
-      expect(resultWithObtainingStatus.data?.status).toBe("obtaining_metrics");
+      expect(resultWithObtainingStatus.data?.status).toBe("OBTAINING_METRICS");
       expect(resultWithObtainingStatus.data?.metricsData).toBeNull();
     });
 
@@ -223,7 +223,7 @@ describe("CreatePlaceForm - Result Handling", () => {
         id: "place-with-metrics",
         name: "Place With Metrics",
         description: "Place with CSV metrics data",
-        status: "active",
+        status: "ACTIVE",
         visibility: "PUBLIC",
         coordinates: {
           latitude: 48.8566,
@@ -242,7 +242,7 @@ describe("CreatePlaceForm - Result Handling", () => {
         id: "place-1",
         name: "Test Place",
         description: "Test",
-        status: "active",
+        status: "ACTIVE",
         visibility: "PUBLIC",
         coordinates: { latitude: 0, longitude: 0 },
         metricsData: null,

@@ -7,7 +7,7 @@ Add a new Docker service (`metrics-simulator`) that generates fake ecosystem met
 | # | Slice | User Value | Status | Dependencies |
 |---|-------|------------|--------|--------------|
 | 1 | slice-1-simulator-service | A standalone service exists that returns fake CSV data on request. | done | - |
-| 2 | slice-2-api-integration | Main API can trigger metric requests and receive the CSV data. | pending | slice-1 |
+| 2 | slice-2-api-integration | Main API can trigger metric requests and receive the CSV data. | done | slice-1 |
 
 ## Architecture Notes
 - **Simulator Service**: Node.js/Express app using `@faker-js/faker` and `csv-stringify` (or manual CSV construction).

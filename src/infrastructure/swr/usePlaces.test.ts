@@ -49,7 +49,7 @@ describe("usePlaces Hook", () => {
       id: "test-1",
       name: "Test Place",
       description: "A test place",
-      status: "active",
+      status: "ACTIVE",
       visibility: "PUBLIC",
       coordinates: {
         latitude: 40.7128,

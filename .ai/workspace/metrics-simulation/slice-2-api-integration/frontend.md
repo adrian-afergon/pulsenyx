@@ -5,7 +5,7 @@
 > provides CSV metrics retrieval functionality.
 
 ## Checklist
-- [ ] No frontend implementation | Context: Backend-only slice | AC: N/A
+- [x] No frontend implementation | Context: Backend-only slice | AC: N/A
 
 ## Plan
 No frontend work required. Server Action for metrics retrieval is

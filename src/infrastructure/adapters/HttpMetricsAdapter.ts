@@ -13,7 +13,7 @@ export class HttpMetricsAdapter implements MetricsRepository {
   private readonly timeoutMs: number;
 
   constructor(
-    simulatorBaseUrl: string = "http://metrics-simulator:4000",
+    simulatorBaseUrl: string = process.env.METRICS_URL || "http://localhost:4000",
     timeoutMs: number = 15000
   ) {
     this.simulatorBaseUrl = simulatorBaseUrl;
@@ -64,6 +64,7 @@ export class HttpMetricsAdapter implements MetricsRepository {
         throw error;
       }
     } catch (error) {
+      console.error(error);
       return EitherModule.left(
         error instanceof Error ? error : new NetworkError("Unknown error occurred")
       );
