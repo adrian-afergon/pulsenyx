@@ -33,7 +33,7 @@ export function PlaceList({ onError }: PlaceListProps) {
 
   return (
     <div className={styles.container}>
-      <PlaceGrid places={places} isLoading={isLoading} error={error} />
+      <PlaceGrid places={places} isLoading={isLoading} error={error} basePath="/dashboard" />
     </div>
   );
 }
