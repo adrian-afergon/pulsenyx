@@ -1,4 +1,5 @@
 import { Coordinates } from "@/domain/Coordinates";
+import { PlaceNotFoundError, UnauthorizedAccessError } from "@/domain/errors/PlaceError";
 import { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
 import { PlaceVisibility } from "@/domain/PlaceVisibility";
@@ -69,16 +70,51 @@ export class MockPlaceAdapter implements PlaceRepository {
     }
   }
 
-  async getById(id: string): Promise<Either<Error, Place>> {
+  async getById(
+    id: string,
+    userId?: string
+  ): Promise<Either<PlaceNotFoundError | UnauthorizedAccessError, Place>> {
     try {
+      // First check if place exists in public places
       const place = this.places.find((p) => p.id === id);
+
       if (!place) {
-        return EitherModule.left(new Error(`Place with id ${id} not found`));
+        // Check if place exists in user places
+        const userPlace = Array.from(this.placesWithOwner.values()).find(
+          (item) => item.place.id === id
+        );
+        if (!userPlace) {
+          return EitherModule.left(new PlaceNotFoundError(`Place with id ${id} not found`));
+        }
+
+        // Authorization logic: allow if owner OR public
+        if (
+          userId &&
+          userPlace.ownerId !== userId &&
+          userPlace.place.visibility !== PlaceVisibility.PUBLIC
+        ) {
+          return EitherModule.left(
+            new UnauthorizedAccessError(`Unauthorized access to place ${id}`)
+          );
+        }
+
+        // If no userId provided, only allow if place is public
+        if (!userId && userPlace.place.visibility !== PlaceVisibility.PUBLIC) {
+          return EitherModule.left(
+            new UnauthorizedAccessError(`Unauthorized access to place ${id}`)
+          );
+        }
+
+        return EitherModule.right(userPlace.place);
       }
+
+      // Authorization logic for public places (always allowed)
       return EitherModule.right(place);
     } catch (error) {
       return EitherModule.left(
-        error instanceof Error ? error : new Error("Unknown error occurred")
+        error instanceof Error
+          ? new PlaceNotFoundError(error.message)
+          : new PlaceNotFoundError("Unknown error occurred")
       );
     }
   }

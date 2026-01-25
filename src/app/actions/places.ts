@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
+import { GetPlaceByIdUseCase } from "@/application/use-cases/GetPlaceByIdUseCase";
 import { auth } from "@/auth";
 import type { PlaceDTO } from "@/domain/types";
 import { HttpMetricsAdapter } from "@/infrastructure/adapters/HttpMetricsAdapter";
@@ -138,3 +139,55 @@ export async function getUserPlaces(): Promise<SerializedResult<PlaceDTO[]>> {
 // Export types for client code
 export type { PlaceDTO } from "@/domain/types";
 export type { SerializedResult } from "@/infrastructure/serialization";
+
+/**
+ * Server Action to fetch a place by ID
+ * Returns the place if authorized (owner OR public)
+ */
+export async function getPlaceById(placeId: string): Promise<SerializedResult<PlaceDTO>> {
+  // Validate session (optional - userId can be undefined)
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  try {
+    // Instantiate adapter and use case
+    const repository = new PrismaPlaceAdapter();
+    const useCase = new GetPlaceByIdUseCase(repository);
+
+    // Execute use case with optional userId for authorization
+    const result = await useCase.execute(placeId, userId);
+
+    // Serialize Either result and convert Place to DTO
+    if (result.isRight()) {
+      return {
+        success: true,
+        data: result.value.toDTO(),
+      };
+    } else {
+      return {
+        success: false,
+        error: {
+          message: result.value.message,
+          name: result.value.name,
+        },
+      };
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      return {
+        success: false,
+        error: {
+          message: error.message,
+          name: error.name,
+        },
+      };
+    }
+    return {
+      success: false,
+      error: {
+        message: "Failed to fetch place",
+        name: "UnknownError",
+      },
+    };
+  }
+}
