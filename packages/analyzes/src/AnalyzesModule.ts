@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import type { ProjectRepository } from "@/domain/ports/ProjectRepository";
 import { CreateProjectUseCase } from "./application/CreateProjectUseCase";
 import { FileSystemProjectAdapter } from "./infrastructure/FileSystemProjectAdapter";
+import { HealthController } from "./infrastructure/HealthController";
 import { ProjectController } from "./infrastructure/ProjectController";
 
 /**
@@ -9,11 +10,11 @@ import { ProjectController } from "./infrastructure/ProjectController";
  * NestJS module for project management with IoC container configuration
  */
 @Module({
-  controllers: [ProjectController],
+  controllers: [ProjectController, HealthController],
   providers: [
     {
       provide: "ProjectRepository",
-      useValue: new FileSystemProjectAdapter("./projects"),
+      useValue: new FileSystemProjectAdapter(process.env.STORAGE_PATH || "./data"),
     },
     {
       provide: CreateProjectUseCase,

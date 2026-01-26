@@ -33,5 +33,28 @@ services:
       timeout: 5s
       retries: 3
 
+  analyzes:
+    build:
+      context: .
+      dockerfile: packages/analyzes/Dockerfile
+    container_name: pulsenyx-analyzes
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      STORAGE_PATH: /app/data
+    volumes:
+      - analyzes_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:3001/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
 volumes:
   postgres_data:
+  analyzes_data:
+
