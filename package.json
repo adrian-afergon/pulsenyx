@@ -1,24 +1,22 @@
 {
-  "name": "pulsenyx",
+  "name": "@pulsenyx/monorepo",
   "version": "1.0.0",
+  "private": true,
   "description": "> This repository was created to ejempligy the evolutionary architecture of a web application based on previous work.",
-  "main": "index.js",
   "directories": {
     "doc": "docs"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "concurrently npm:dev:*",
+    "dev:web": "npm run dev -w @pulsenyx/web-app",
+    "dev:metrics": "npm run dev -w @pulsenyx/metrics-simulator",
+    "dev:analyzes": "npm run dev -w @pulsenyx/analyzes",
     "lint": "biome lint .",
     "format": "biome format .",
-    "format:check": "biome format . --write",
-    "test": "vitest",
-    "test:ui": "vitest --ui",
-    "prisma:migrate": "npx prisma migrate dev --name init_auth"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "format:check": "biome format . --write"
   },
   "repository": {
     "type": "git",
@@ -32,36 +30,13 @@
     "url": "https://github.com/adrian-afergon/pulsenyx/issues"
   },
   "homepage": "https://github.com/adrian-afergon/pulsenyx#readme",
-  "dependencies": {
-    "@auth/prisma-adapter": "^2.11.1",
-    "@prisma/adapter-pg": "^7.3.0",
-    "@prisma/client": "^7.3.0",
-    "cuid": "^3.0.0",
-    "leaflet": "^1.9.4",
-    "next": "^16.1.4",
-    "next-auth": "^5.0.0-beta.30",
-    "prisma": "^7.3.0",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "react-leaflet": "^5.0.0",
-    "swr": "^2.3.8",
-    "typescript": "^5.9.3",
-    "zod": "^4.3.6"
-  },
   "devDependencies": {
     "@biomejs/biome": "^2.3.12",
-    "@tailwindcss/postcss": "^4.1.18",
-    "@types/leaflet": "^1.9.21",
     "@types/node": "25.0.10",
-    "@types/pg": "^8.16.0",
-    "@types/react": "19.2.9",
-    "@vitest/ui": "^4.0.18",
-    "autoprefixer": "^10.4.23",
-    "eslint": "^9.39.2",
-    "pg": "^8.17.2",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^4.1.18",
-    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
     "vitest": "^4.0.18"
+  },
+  "dependencies": {
+    "concurrently": "^9.2.1"
   }
 }
