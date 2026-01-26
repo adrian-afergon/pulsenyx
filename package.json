@@ -13,6 +13,7 @@
     "dev": "concurrently npm:dev:*",
     "dev:web": "npm run dev -w @pulsenyx/web-app",
     "dev:metrics": "npm run dev -w @pulsenyx/metrics-simulator",
+    "dev:analyzes": "npm run dev -w @pulsenyx/analyzes",
     "lint": "biome lint .",
     "format": "biome format .",
     "format:check": "biome format . --write"
