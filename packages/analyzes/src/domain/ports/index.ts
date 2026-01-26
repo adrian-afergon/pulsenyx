@@ -1,1 +1,1 @@
-export type { ProjectRepository } from "./ProjectRepository";
+export type { ProjectRepository } from "./ProjectRepository.js";

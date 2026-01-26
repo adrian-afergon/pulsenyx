@@ -1,5 +1,5 @@
 import cuid from "cuid";
-import { Coordinates } from "@/domain/Coordinates";
+import { Coordinates } from "../domain/Coordinates.js";
 import type {
   InvalidCoordinatesError,
   InvalidMetricsError,
@@ -7,14 +7,14 @@ import type {
   InvalidProjectIdError,
   InvalidProjectNameError,
   ProjectCreationError,
-} from "@/domain/errors/ProjectError";
-import { Metrics } from "@/domain/Metrics";
-import { Project } from "@/domain/Project";
-import { ProjectId } from "@/domain/ProjectId";
-import type { ProjectRepository } from "@/domain/ports/ProjectRepository";
-import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
-import type { CreateProjectCommand } from "./CreateProjectCommand";
+} from "../domain/errors/ProjectError.js";
+import { Metrics } from "../domain/Metrics.js";
+import { Project } from "../domain/Project.js";
+import { ProjectId } from "../domain/ProjectId.js";
+import type { ProjectRepository } from "../domain/ports/ProjectRepository.js";
+import type { Either } from "../infrastructure/shared/Either.js";
+import { Either as EitherModule } from "../infrastructure/shared/Either.js";
+import type { CreateProjectCommand } from "./CreateProjectCommand.js";
 
 type CreateProjectError =
   | InvalidCoordinatesError
@@ -29,7 +29,7 @@ type CreateProjectError =
  * Application layer orchestration for creating a new project
  */
 export class CreateProjectUseCase {
-  constructor(private repository: ProjectRepository) {}
+  constructor(private repository: ProjectRepository) { }
 
   async execute(command: CreateProjectCommand): Promise<Either<CreateProjectError, Project>> {
     // Step 1: Validate coordinates

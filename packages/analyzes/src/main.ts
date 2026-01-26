@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { AnalyzesModule } from "./AnalyzesModule";
+import { AnalyzesModule } from "./AnalyzesModule.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AnalyzesModule);

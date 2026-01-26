@@ -1,9 +1,9 @@
 import { promises as fs } from "fs";
 import { join } from "path";
-import type { Project } from "@/domain/Project";
-import type { ProjectRepository } from "@/domain/ports/ProjectRepository";
-import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
+import type { Project } from "../domain/Project.js";
+import type { ProjectRepository } from "../domain/ports/ProjectRepository.js";
+import type { Either } from "./shared/Either.js";
+import { Either as EitherModule } from "./shared/Either.js";
 
 /**
  * FileSystemProjectAdapter
@@ -11,7 +11,7 @@ import { Either as EitherModule } from "@/infrastructure/shared/Either";
  * Persists projects as filesystem directories with JSON and CSV files
  */
 export class FileSystemProjectAdapter implements ProjectRepository {
-  constructor(private readonly basePath: string = "./projects") {}
+  constructor(private readonly basePath: string = "./projects") { }
 
   async create(project: Project): Promise<Either<Error, void>> {
     try {

@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import type { ProjectRepository } from "@/domain/ports/ProjectRepository";
-import { CreateProjectUseCase } from "./application/CreateProjectUseCase";
-import { FileSystemProjectAdapter } from "./infrastructure/FileSystemProjectAdapter";
-import { HealthController } from "./infrastructure/HealthController";
-import { ProjectController } from "./infrastructure/ProjectController";
+import type { ProjectRepository } from "./domain/ports/ProjectRepository.js";
+import { CreateProjectUseCase } from "./application/CreateProjectUseCase.js";
+import { FileSystemProjectAdapter } from "./infrastructure/FileSystemProjectAdapter.js";
+import { HealthController } from "./infrastructure/HealthController.js";
+import { ProjectController } from "./infrastructure/ProjectController.js";
 
 /**
  * AnalyzesModule
@@ -23,4 +23,4 @@ import { ProjectController } from "./infrastructure/ProjectController";
     },
   ],
 })
-export class AnalyzesModule {}
+export class AnalyzesModule { }

@@ -7,10 +7,10 @@ import {
   InternalServerErrorException,
   Post,
 } from "@nestjs/common";
-import type { CreateProjectCommand } from "@/application/CreateProjectCommand";
-import type { CreateProjectUseCase } from "@/application/CreateProjectUseCase";
-import type { Project } from "@/domain/Project";
-import type { Either } from "@/infrastructure/shared/Either";
+import type { CreateProjectCommand } from "../application/CreateProjectCommand.js";
+import { CreateProjectUseCase } from "../application/CreateProjectUseCase.js";
+import type { Project } from "../domain/Project.js";
+import type { Either } from "./shared/Either.js";
 
 /**
  * ProjectController
@@ -18,7 +18,7 @@ import type { Either } from "@/infrastructure/shared/Either";
  */
 @Controller("project")
 export class ProjectController {
-  constructor(private readonly createProjectUseCase: CreateProjectUseCase) {}
+  constructor(private readonly createProjectUseCase: CreateProjectUseCase) { }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

@@ -2,12 +2,12 @@
  * Project aggregate root
  * Represents a project with metadata, coordinates, and metrics
  */
-import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
-import type { Coordinates } from "./Coordinates";
-import { InvalidProjectDescriptionError, InvalidProjectNameError } from "./errors/ProjectError";
-import type { Metrics, MetricsData } from "./Metrics";
-import type { ProjectId } from "./ProjectId";
+import type { Either } from "../infrastructure/shared/Either.js";
+import { Either as EitherModule } from "../infrastructure/shared/Either.js";
+import type { Coordinates } from "./Coordinates.js";
+import { InvalidProjectDescriptionError, InvalidProjectNameError } from "./errors/ProjectError.js";
+import type { Metrics, MetricsData } from "./Metrics.js";
+import type { ProjectId } from "./ProjectId.js";
 
 export class Project {
   readonly id: ProjectId;

@@ -2,9 +2,9 @@
  * Coordinates value object
  * Represents latitude and longitude with validation
  */
-import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
-import { InvalidCoordinatesError } from "./errors/ProjectError";
+import type { Either } from "../infrastructure/shared/Either.js";
+import { Either as EitherModule } from "../infrastructure/shared/Either.js";
+import { InvalidCoordinatesError } from "./errors/ProjectError.js";
 
 export class Coordinates {
   readonly latitude: number;

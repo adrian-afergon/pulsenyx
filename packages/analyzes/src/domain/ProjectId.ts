@@ -2,9 +2,9 @@
  * ProjectId value object
  * Represents a unique project identifier
  */
-import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
-import { InvalidProjectIdError } from "./errors/ProjectError";
+import type { Either } from "../infrastructure/shared/Either.js";
+import { Either as EitherModule } from "../infrastructure/shared/Either.js";
+import { InvalidProjectIdError } from "./errors/ProjectError.js";
 
 export class ProjectId {
   readonly value: string;

@@ -2,9 +2,9 @@
  * Metrics value object
  * Represents project metrics data
  */
-import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
-import { InvalidMetricsError } from "./errors/ProjectError";
+import type { Either } from "../infrastructure/shared/Either.js";
+import { Either as EitherModule } from "../infrastructure/shared/Either.js";
+import { InvalidMetricsError } from "./errors/ProjectError.js";
 
 export interface MetricsData {
   [key: string]: number | string;

@@ -1,5 +1,5 @@
-import type { Either } from "@/infrastructure/shared/Either";
-import type { Project } from "../Project";
+import type { Either } from "../../infrastructure/shared/Either.js";
+import type { Project } from "../Project.js";
 
 /**
  * ProjectRepository port interface
