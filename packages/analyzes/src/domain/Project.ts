@@ -2,7 +2,10 @@
  * Project aggregate root
  * Represents a project with metadata, coordinates, and metrics
  */
+import type { Either } from "@/infrastructure/shared/Either";
+import { Either as EitherModule } from "@/infrastructure/shared/Either";
 import type { Coordinates } from "./Coordinates";
+import { InvalidProjectDescriptionError, InvalidProjectNameError } from "./errors/ProjectError";
 import type { Metrics, MetricsData } from "./Metrics";
 import type { ProjectId } from "./ProjectId";
 
@@ -14,7 +17,7 @@ export class Project {
   readonly metrics: Metrics;
   readonly createdAt: Date;
 
-  constructor(
+  private constructor(
     id: ProjectId,
     name: string,
     description: string,
@@ -22,16 +25,9 @@ export class Project {
     metrics: Metrics,
     createdAt: Date = new Date()
   ) {
-    if (!name || typeof name !== "string" || name.trim().length === 0) {
-      throw new Error("Project name must be a non-empty string");
-    }
-    if (!description || typeof description !== "string" || description.trim().length === 0) {
-      throw new Error("Project description must be a non-empty string");
-    }
-
     this.id = id;
-    this.name = name.trim();
-    this.description = description.trim();
+    this.name = name;
+    this.description = description;
     this.coordinates = coordinates;
     this.metrics = metrics;
     this.createdAt = createdAt;
@@ -44,8 +40,17 @@ export class Project {
     coordinates: Coordinates,
     metrics: Metrics,
     createdAt?: Date
-  ): Project {
-    return new Project(id, name, description, coordinates, metrics, createdAt);
+  ): Either<InvalidProjectNameError | InvalidProjectDescriptionError, Project> {
+    if (!name || typeof name !== "string" || name.trim().length === 0) {
+      return EitherModule.left(new InvalidProjectNameError());
+    }
+    if (!description || typeof description !== "string" || description.trim().length === 0) {
+      return EitherModule.left(new InvalidProjectDescriptionError());
+    }
+
+    return EitherModule.right(
+      new Project(id, name.trim(), description.trim(), coordinates, metrics, createdAt)
+    );
   }
 
   toDTO() {

@@ -2,6 +2,10 @@
  * Metrics value object
  * Represents project metrics data
  */
+import type { Either } from "@/infrastructure/shared/Either";
+import { Either as EitherModule } from "@/infrastructure/shared/Either";
+import { InvalidMetricsError } from "./errors/ProjectError";
+
 export interface MetricsData {
   [key: string]: number | string;
 }
@@ -9,15 +13,15 @@ export interface MetricsData {
 export class Metrics {
   readonly data: MetricsData;
 
-  constructor(data: MetricsData) {
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-      throw new Error("Metrics data must be a non-empty object");
-    }
+  private constructor(data: MetricsData) {
     this.data = data;
   }
 
-  static create(data: MetricsData): Metrics {
-    return new Metrics(data);
+  static create(data: MetricsData): Either<InvalidMetricsError, Metrics> {
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return EitherModule.left(new InvalidMetricsError());
+    }
+    return EitherModule.right(new Metrics(data));
   }
 
   toDTO(): MetricsData {

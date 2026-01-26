@@ -1,6 +1,13 @@
 import cuid from "cuid";
 import { Coordinates } from "@/domain/Coordinates";
-import { InvalidCoordinatesError } from "@/domain/errors/ProjectError";
+import type {
+  InvalidCoordinatesError,
+  InvalidMetricsError,
+  InvalidProjectDescriptionError,
+  InvalidProjectIdError,
+  InvalidProjectNameError,
+  ProjectCreationError,
+} from "@/domain/errors/ProjectError";
 import { Metrics } from "@/domain/Metrics";
 import { Project } from "@/domain/Project";
 import { ProjectId } from "@/domain/ProjectId";
@@ -9,6 +16,14 @@ import type { Either } from "@/infrastructure/shared/Either";
 import { Either as EitherModule } from "@/infrastructure/shared/Either";
 import type { CreateProjectCommand } from "./CreateProjectCommand";
 
+type CreateProjectError =
+  | InvalidCoordinatesError
+  | InvalidMetricsError
+  | InvalidProjectIdError
+  | InvalidProjectNameError
+  | InvalidProjectDescriptionError
+  | ProjectCreationError;
+
 /**
  * CreateProjectUseCase
  * Application layer orchestration for creating a new project
@@ -16,44 +31,49 @@ import type { CreateProjectCommand } from "./CreateProjectCommand";
 export class CreateProjectUseCase {
   constructor(private repository: ProjectRepository) {}
 
-  async execute(command: CreateProjectCommand): Promise<Either<Error, Project>> {
-    try {
-      // Validate coordinates using Coordinates domain object
-      const coordinates = Coordinates.create(command.latitude, command.longitude);
-
-      // Create metrics from input data
-      const metrics = Metrics.create(command.metrics);
-
-      // Generate unique ID
-      const projectId = ProjectId.create(cuid());
-
-      // Create Project entity
-      const project = Project.create(
-        projectId,
-        command.name,
-        command.description,
-        coordinates,
-        metrics
-      );
-
-      // Save to repository
-      const saveResult = await this.repository.create(project);
-
-      if (saveResult.isLeft()) {
-        return EitherModule.left(saveResult.value);
-      }
-
-      return EitherModule.right(project);
-    } catch (error) {
-      if (error instanceof Error && error.message.includes("Latitude")) {
-        return EitherModule.left(new InvalidCoordinatesError((error as Error).message));
-      }
-      if (error instanceof Error && error.message.includes("Longitude")) {
-        return EitherModule.left(new InvalidCoordinatesError((error as Error).message));
-      }
-      return EitherModule.left(
-        error instanceof Error ? error : new Error("Failed to create project")
-      );
+  async execute(command: CreateProjectCommand): Promise<Either<CreateProjectError, Project>> {
+    // Step 1: Validate coordinates
+    const coordinatesResult = Coordinates.create(command.latitude, command.longitude);
+    if (coordinatesResult.isLeft()) {
+      return coordinatesResult as Either<CreateProjectError, never>;
     }
+    const coordinates = coordinatesResult.value;
+
+    // Step 2: Create metrics
+    const metricsResult = Metrics.create(command.metrics);
+    if (metricsResult.isLeft()) {
+      return metricsResult as Either<CreateProjectError, never>;
+    }
+    const metrics = metricsResult.value;
+
+    // Step 3: Generate unique ID
+    const projectIdResult = ProjectId.create(cuid());
+    if (projectIdResult.isLeft()) {
+      return projectIdResult as Either<CreateProjectError, never>;
+    }
+    const projectId = projectIdResult.value;
+
+    // Step 4: Create Project entity
+    const projectResult = Project.create(
+      projectId,
+      command.name,
+      command.description,
+      coordinates,
+      metrics
+    );
+
+    if (projectResult.isLeft()) {
+      return projectResult as Either<CreateProjectError, never>;
+    }
+    const project = projectResult.value;
+
+    // Step 5: Save to repository
+    const saveResult = await this.repository.create(project);
+
+    if (saveResult.isLeft()) {
+      return saveResult as Either<CreateProjectError, never>;
+    }
+
+    return EitherModule.right(project);
   }
 }

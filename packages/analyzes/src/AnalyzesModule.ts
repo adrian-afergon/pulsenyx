@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import type { ProjectRepository } from "@/domain/ports/ProjectRepository";
 import { CreateProjectUseCase } from "./application/CreateProjectUseCase";
 import { FileSystemProjectAdapter } from "./infrastructure/FileSystemProjectAdapter";
 import { ProjectController } from "./infrastructure/ProjectController";
@@ -16,7 +17,7 @@ import { ProjectController } from "./infrastructure/ProjectController";
     },
     {
       provide: CreateProjectUseCase,
-      useFactory: (repository: any) => new CreateProjectUseCase(repository),
+      useFactory: (repository: ProjectRepository) => new CreateProjectUseCase(repository),
       inject: ["ProjectRepository"],
     },
   ],

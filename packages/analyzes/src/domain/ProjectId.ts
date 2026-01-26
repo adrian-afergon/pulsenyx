@@ -2,18 +2,22 @@
  * ProjectId value object
  * Represents a unique project identifier
  */
+import type { Either } from "@/infrastructure/shared/Either";
+import { Either as EitherModule } from "@/infrastructure/shared/Either";
+import { InvalidProjectIdError } from "./errors/ProjectError";
+
 export class ProjectId {
   readonly value: string;
 
-  constructor(value: string) {
-    if (!value || typeof value !== "string" || value.trim().length === 0) {
-      throw new Error("ProjectId must be a non-empty string");
-    }
+  private constructor(value: string) {
     this.value = value.trim();
   }
 
-  static create(value: string): ProjectId {
-    return new ProjectId(value);
+  static create(value: string): Either<InvalidProjectIdError, ProjectId> {
+    if (!value || typeof value !== "string" || value.trim().length === 0) {
+      return EitherModule.left(new InvalidProjectIdError());
+    }
+    return EitherModule.right(new ProjectId(value));
   }
 
   equals(other: ProjectId): boolean {

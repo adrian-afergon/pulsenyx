@@ -1,9 +1,16 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  InternalServerErrorException,
+  Post,
+} from "@nestjs/common";
 import type { CreateProjectCommand } from "@/application/CreateProjectCommand";
 import type { CreateProjectUseCase } from "@/application/CreateProjectUseCase";
 import type { Project } from "@/domain/Project";
 import type { Either } from "@/infrastructure/shared/Either";
-import { Either as EitherModule } from "@/infrastructure/shared/Either";
 
 /**
  * ProjectController
@@ -20,16 +27,19 @@ export class ProjectController {
 
     if (result.isLeft()) {
       const error = result.value;
-      // Determine appropriate HTTP status based on error type
-      const statusCode = error.message.includes("Invalid coordinates")
-        ? HttpStatus.BAD_REQUEST
-        : HttpStatus.INTERNAL_SERVER_ERROR;
 
-      throw {
-        statusCode,
-        message: error.message,
-        error: error.name,
-      };
+      // Map domain errors to appropriate HTTP exceptions
+      if (
+        error.name === "InvalidCoordinatesError" ||
+        error.name === "InvalidProjectNameError" ||
+        error.name === "InvalidProjectDescriptionError" ||
+        error.name === "InvalidMetricsError" ||
+        error.name === "InvalidProjectIdError"
+      ) {
+        throw new BadRequestException(error.message);
+      }
+
+      throw new InternalServerErrorException(error.message);
     }
 
     const project = result.value;
