@@ -5,6 +5,7 @@ import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
 import { GetPlaceByIdUseCase } from "@/application/use-cases/GetPlaceByIdUseCase";
 import { auth } from "@/auth";
 import type { PlaceDTO } from "@/domain/types";
+import { HttpAnalyzesService } from "@/infrastructure/adapters/HttpAnalyzesService";
 import { HttpMetricsAdapter } from "@/infrastructure/adapters/HttpMetricsAdapter";
 import { PrismaPlaceAdapter } from "@/infrastructure/adapters/PrismaPlaceAdapter";
 import type { SerializedResult } from "@/infrastructure/serialization";
@@ -33,10 +34,11 @@ export async function createPlace(
     // Parse and validate input with Zod schema
     const validatedInput = CreatePlaceSchema.parse(formData);
 
-    // Instantiate adapter and use case
+    // Instantiate adapters and services
     const repository = new PrismaPlaceAdapter();
     const metricsRepository = new HttpMetricsAdapter();
-    const useCase = new CreatePlaceUseCase(repository, metricsRepository);
+    const analyzesService = new HttpAnalyzesService();
+    const useCase = new CreatePlaceUseCase(repository, metricsRepository, analyzesService);
 
     // Execute use case
     const result = await useCase.execute(validatedInput, session.user.id);
