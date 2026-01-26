@@ -1,16 +1,17 @@
 # Analyzes Integration - Backend Summary
 
 ## Status
-COMPLETED
+COMPLETED (Critical Issue Fixed)
 
 ## Files Changed
 - `src/domain/PlaceStatus.ts` (modified) - Added `ANALYSIS_FAILED` enum value
 - `src/domain/ports/AnalyzesService.ts` (created) - Defined `AnalyzesService` port interface
-- `src/domain/ports/index.ts` (modified) - Exported `AnalyzesService` type
+- `src/domain/ports/index.ts` (modified) - Exported `AnalyzesService` type and added `MetricsRepository` export
 - `src/domain/errors/AnalyzesError.ts` (created) - Created error types for analyzes service
 - `src/infrastructure/adapters/HttpAnalyzesService.ts` (created) - Implemented HTTP adapter for analyzes service
 - `src/application/use-cases/CreatePlaceUseCase.ts` (modified) - Injected `AnalyzesService` and added call to create analysis project
 - `src/application/use-cases/CreatePlaceUseCase.test.ts` (modified) - Added mock `AnalyzesService` and comprehensive tests for failure handling
+- `src/app/actions/places.ts` (modified) - **CRITICAL FIX**: Added import of `HttpAnalyzesService` and instantiated it for dependency injection into `CreatePlaceUseCase`
 - `.env` (modified) - Added `ANALYZES_SERVICE_URL` configuration with default value
 
 ## Tests
@@ -55,3 +56,21 @@ COMPLETED
 
 ## Blockers
 None - All acceptance criteria met and all tests passing.
+
+## Critical Issue Fix (Runtime Error Prevention)
+
+### Issue
+The server action in `packages/web-app/src/app/actions/places.ts` was missing the injection of `HttpAnalyzesService` when instantiating `CreatePlaceUseCase`. This would have caused a runtime error at the point where `createPlace` is called because:
+- `CreatePlaceUseCase` constructor expects 3 parameters: `(repository, metricsRepository, analyzesService)`
+- The server action was only passing 2 parameters: `(repository, metricsRepository)`
+
+### Fix Applied
+1. Added import: `import { HttpAnalyzesService } from "@/infrastructure/adapters/HttpAnalyzesService";`
+2. Instantiated the service: `const analyzesService = new HttpAnalyzesService();`
+3. Passed it to the use case: `new CreatePlaceUseCase(repository, metricsRepository, analyzesService)`
+4. Updated `domain/ports/index.ts` to export `MetricsRepository` type (was missing)
+
+### Verification
+- TypeScript compilation: ✓ No type errors in `places.ts`
+- Import path resolution: ✓ All dependencies resolved correctly
+- Constructor signature match: ✓ All 3 required parameters now provided
