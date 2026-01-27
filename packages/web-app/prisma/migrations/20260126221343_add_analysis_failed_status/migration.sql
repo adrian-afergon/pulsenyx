@@ -1,2 +1,2 @@
--- AlterEnum
-ALTER TYPE "PlaceStatus" ADD VALUE 'ANALYSIS_FAILED';
+-- This migration has been superseded by rename_analysis_failed_status
+-- No action needed

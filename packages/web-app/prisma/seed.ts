@@ -20,7 +20,7 @@ async function main() {
       name: "Teide",
       description:
         "Spain's highest peak at 3,718 meters. A UNESCO World Heritage Site with stunning volcanic landscapes and clear night skies perfect for stargazing.",
-      status: "active",
+      status: "ACTIVE",
       latitude: 28.2722,
       longitude: -16.6431,
       visibility: "PUBLIC" as const,
@@ -30,7 +30,7 @@ async function main() {
       name: "Puerto Colón",
       description:
         "A picturesque fishing village on the southern coast of Tenerife known for its beautiful harbor, fresh seafood restaurants, and marina facilities.",
-      status: "active",
+      status: "ACTIVE",
       latitude: 28.0422,
       longitude: -16.7544,
       visibility: "PUBLIC" as const,
@@ -40,7 +40,7 @@ async function main() {
       name: "Anaga",
       description:
         "Ancient laurel forests and dramatic cliffs in the northeast part of the island. A biodiverse region with several hiking trails and coastal views.",
-      status: "active",
+      status: "ACTIVE",
       latitude: 28.5506,
       longitude: -16.1917,
       visibility: "PUBLIC" as const,
@@ -50,7 +50,7 @@ async function main() {
       name: "Los Cristianos",
       description:
         "Popular sandy beach on the southern coast with calm waters, beachfront restaurants, and water sports facilities.",
-      status: "warning",
+      status: "WARNING",
       latitude: 28.0342,
       longitude: -16.7331,
       visibility: "PUBLIC" as const,
@@ -60,7 +60,7 @@ async function main() {
       name: "Masca",
       description:
         "Charming village nestled in a ravine with traditional Canarian architecture, scenic mountain views, and a famous hiking trail to the beach.",
-      status: "inactive",
+      status: "INACTIVE",
       latitude: 28.35,
       longitude: -16.8358,
       visibility: "PUBLIC" as const,

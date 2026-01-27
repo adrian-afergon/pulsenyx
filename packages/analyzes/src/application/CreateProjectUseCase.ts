@@ -15,6 +15,7 @@ import type { ProjectRepository } from "../domain/ports/ProjectRepository.js";
 import type { Either } from "../infrastructure/shared/Either.js";
 import { Either as EitherModule } from "../infrastructure/shared/Either.js";
 import type { CreateProjectCommand } from "./CreateProjectCommand.js";
+import { Inject, Injectable } from "@nestjs/common";
 
 type CreateProjectError =
   | InvalidCoordinatesError
@@ -28,8 +29,9 @@ type CreateProjectError =
  * CreateProjectUseCase
  * Application layer orchestration for creating a new project
  */
+@Injectable()
 export class CreateProjectUseCase {
-  constructor(private repository: ProjectRepository) { }
+  constructor(@Inject('ProjectRepository') private repository: ProjectRepository) { }
 
   async execute(command: CreateProjectCommand): Promise<Either<CreateProjectError, Project>> {
     // Step 1: Validate coordinates

@@ -4,12 +4,14 @@ import type { Project } from "../domain/Project.js";
 import type { ProjectRepository } from "../domain/ports/ProjectRepository.js";
 import type { Either } from "./shared/Either.js";
 import { Either as EitherModule } from "./shared/Either.js";
+import { Injectable } from "@nestjs/common";
 
 /**
  * FileSystemProjectAdapter
  * Infrastructure adapter implementing ProjectRepository port
  * Persists projects as filesystem directories with JSON and CSV files
  */
+@Injectable()
 export class FileSystemProjectAdapter implements ProjectRepository {
   constructor(private readonly basePath: string = "./projects") { }
 

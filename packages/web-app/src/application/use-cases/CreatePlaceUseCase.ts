@@ -29,7 +29,7 @@ export class CreatePlaceUseCase {
     private repository: PlaceRepository,
     private metricsRepository: MetricsRepository,
     private analyzesService: AnalyzesService
-  ) {}
+  ) { }
 
   async execute(input: CreatePlaceInput, userId: string): Promise<Either<Error, Place>> {
     try {
@@ -75,29 +75,28 @@ export class CreatePlaceUseCase {
         metricsData
       );
 
-      const analyzesResult = await this.analyzesService.createProject(place, metricsData);
-
+      const createProjectResult = await this.analyzesService.createProject(place, metricsData);
       // Handle analyzes service failure gracefully
-      if (analyzesResult.isLeft()) {
-        // Update place status to ANALYSIS_FAILED on error
+      if (createProjectResult.isLeft()) {
+        // Update place status to PROJECT_CREATION_FAILED on error
         place = Place.create(
           id,
           input.name,
           input.description,
-          PlaceStatus.ANALYSIS_FAILED,
+          PlaceStatus.PROJECT_CREATION_FAILED,
           coordinates,
           input.visibility,
           metricsData
         );
 
-        // Save updated place with ANALYSIS_FAILED status
+        // Save updated place with PROJECT_CREATION_FAILED status
         const failureUpdateResult = await this.repository.save(place, userId);
 
         if (failureUpdateResult.isLeft()) {
           return EitherModule.left(failureUpdateResult.value);
         }
 
-        // Return the place with ANALYSIS_FAILED status without propagating the error
+        // Return the place with PROJECT_CREATION_FAILED status without propagating the error
         return EitherModule.right(place);
       }
 

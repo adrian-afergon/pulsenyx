@@ -270,7 +270,7 @@ describe("CreatePlaceUseCase", () => {
       }
     });
 
-    it("should set place status to ANALYSIS_FAILED when analyzes service fails", async () => {
+    it("should set place status to PROJECT_CREATION_FAILED when analyzes service fails", async () => {
       analyzesService.setShouldFail(true);
 
       const input = {
@@ -286,12 +286,12 @@ describe("CreatePlaceUseCase", () => {
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {
         const place = result.value;
-        expect(place.status).toBe(PlaceStatus.ANALYSIS_FAILED);
+        expect(place.status).toBe(PlaceStatus.PROJECT_CREATION_FAILED);
         expect(place.metricsData).toBeDefined();
       }
     });
 
-    it("should save place with ANALYSIS_FAILED status on analyzes service failure", async () => {
+    it("should save place with PROJECT_CREATION_FAILED status on analyzes service failure", async () => {
       analyzesService.setShouldFail(true);
 
       const input = {
@@ -308,7 +308,7 @@ describe("CreatePlaceUseCase", () => {
 
       if (createResult.isRight()) {
         const createdPlace = createResult.value;
-        // Verify the place was saved with ANALYSIS_FAILED status
+        // Verify the place was saved with PROJECT_CREATION_FAILED status
         const userPlacesResult = await placeRepository.getUserPlaces(userId);
 
         expect(userPlacesResult.isRight()).toBe(true);
@@ -316,7 +316,7 @@ describe("CreatePlaceUseCase", () => {
           const userPlaces = userPlacesResult.value;
           expect(userPlaces.length).toBe(1);
           expect(userPlaces[0].id).toBe(createdPlace.id);
-          expect(userPlaces[0].status).toBe(PlaceStatus.ANALYSIS_FAILED);
+          expect(userPlaces[0].status).toBe(PlaceStatus.PROJECT_CREATION_FAILED);
         }
       }
     });
@@ -334,7 +334,7 @@ describe("CreatePlaceUseCase", () => {
 
       const result = await useCase.execute(input, userId);
 
-      // Should return Right with ANALYSIS_FAILED status, not propagate error
+      // Should return Right with PROJECT_CREATION_FAILED status, not propagate error
       expect(result.isRight()).toBe(true);
     });
   });
