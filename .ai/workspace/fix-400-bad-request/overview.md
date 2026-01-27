@@ -6,7 +6,7 @@ The `HttpAnalyzesService` is sending a request body that does not match the `Cre
 ## Slices
 | # | Slice | User Value | Status | Dependencies |
 |---|-------|------------|--------|--------------|
-| 1 | fix-contract-mismatch | Resolves 400 error by aligning frontend request with backend contract | pending | - |
+| 1 | fix-contract-mismatch | Resolves 400 error by aligning frontend request with backend contract | done | - |
 
 ## Architecture Notes
 - **Frontend**: 
