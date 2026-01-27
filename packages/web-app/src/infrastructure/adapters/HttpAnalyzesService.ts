@@ -80,6 +80,7 @@ export class HttpAnalyzesService implements AnalyzesService {
         }
 
         const requestBody = {
+          projectId: place.id,
           name: place.name,
           description: place.description,
           latitude: place.coordinates.latitude,

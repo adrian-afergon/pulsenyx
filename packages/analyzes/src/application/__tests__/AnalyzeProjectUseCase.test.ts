@@ -1,7 +1,6 @@
 import { promises as fs } from "fs";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ProjectId } from "../../domain/ProjectId.js";
 import { FileSystemProjectAdapter } from "../../infrastructure/FileSystemProjectAdapter.js";
 import { PythonAnalysisAdapter } from "../../infrastructure/PythonAnalysisAdapter.js";
 import { AnalyzeProjectUseCase } from "../AnalyzeProjectUseCase.js";
@@ -37,6 +36,7 @@ describe("AnalyzeProjectUseCase", () => {
   it("should analyze existing project", async () => {
     // First, create a project
     const createCommand: CreateProjectCommand = {
+      projectId: "test-project-1",
       name: "Test Project for Analysis",
       description: "A project to analyze",
       latitude: 40.7128,
@@ -100,6 +100,7 @@ describe("AnalyzeProjectUseCase", () => {
   it("should measure execution duration", async () => {
     // Create a project first
     const createCommand: CreateProjectCommand = {
+      projectId: "duration-test-project",
       name: "Duration Test Project",
       description: "Project for duration measurement",
       latitude: 51.5074,

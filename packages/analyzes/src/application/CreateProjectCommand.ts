@@ -22,6 +22,7 @@
  * };
  */
 export interface CreateProjectCommand {
+  projectId: string;
   name: string;
   description: string;
   latitude: number;

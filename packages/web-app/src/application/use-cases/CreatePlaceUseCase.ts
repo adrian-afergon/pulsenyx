@@ -29,7 +29,7 @@ export class CreatePlaceUseCase {
     private repository: PlaceRepository,
     private metricsRepository: MetricsRepository,
     private analyzesService: AnalyzesService
-  ) {}
+  ) { }
 
   async execute(input: CreatePlaceInput, userId: string): Promise<Either<Error, Place>> {
     try {
@@ -80,7 +80,7 @@ export class CreatePlaceUseCase {
       if (createProjectResult.isLeft()) {
         // Update place status to PROJECT_CREATION_FAILED on error
         place = Place.create(
-          id,
+          place.id,
           input.name,
           input.description,
           PlaceStatus.PROJECT_CREATION_FAILED,

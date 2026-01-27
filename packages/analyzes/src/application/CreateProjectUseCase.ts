@@ -1,4 +1,3 @@
-import cuid from "cuid";
 import { Coordinates } from "../domain/Coordinates.js";
 import type {
   InvalidCoordinatesError,
@@ -49,7 +48,7 @@ export class CreateProjectUseCase {
     const metrics = metricsResult.value;
 
     // Step 3: Generate unique ID
-    const projectIdResult = ProjectId.create(cuid());
+    const projectIdResult = ProjectId.create(command.projectId);
     if (projectIdResult.isLeft()) {
       return projectIdResult as Either<CreateProjectError, never>;
     }
