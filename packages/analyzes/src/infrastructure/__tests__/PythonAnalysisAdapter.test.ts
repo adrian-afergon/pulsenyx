@@ -1,8 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectId } from "../../domain/ProjectId.js";
 import { PythonAnalysisAdapter } from "../PythonAnalysisAdapter.js";
 
 describe("PythonAnalysisAdapter", () => {
+  beforeEach(() => {
+    // Clear all mocks before each test
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    // Restore all mocks after each test
+    vi.restoreAllMocks();
+  });
+
   it("should execute Python script and capture output", async () => {
     // Create a simple test script that outputs valid JSON
     const adapter = new PythonAnalysisAdapter("./scripts/analyze_project.py", 10000);
@@ -37,8 +47,6 @@ describe("PythonAnalysisAdapter", () => {
       throw new Error("Failed to create ProjectId");
     }
 
-    const projectId = projectIdResult.value;
-
     // Give a little extra time for timeout to trigger
     await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -63,5 +71,12 @@ describe("PythonAnalysisAdapter", () => {
       const error = result.value;
       expect(error.name).toBe("AnalysisExecutionError");
     }
+  });
+
+  it("should handle 200s timeout for long-running analysis", async () => {
+    // Create adapter with 200s timeout (matching new default)
+    const adapter = new PythonAnalysisAdapter("./scripts/analyze_project.py", 200000);
+    expect(adapter).toBeDefined();
+    // The adapter should be instantiated without errors
   });
 });

@@ -1,13 +1,13 @@
 import cuid from "cuid";
-import { Coordinates } from "@/domain/Coordinates";
-import { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import type { PlaceVisibility } from "@/domain/PlaceVisibility";
-import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
-import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
-import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import { Coordinates } from "../../domain/Coordinates";
+import { Place } from "../../domain/Place";
+import { PlaceStatus } from "../../domain/PlaceStatus";
+import type { PlaceVisibility } from "../../domain/PlaceVisibility";
+import type { AnalyzesService } from "../../domain/ports/AnalyzesService";
+import type { MetricsRepository } from "../../domain/ports/MetricsRepository";
+import type { PlaceRepository } from "../../domain/ports/PlaceRepository";
+import type { Either } from "../../infrastructure/Either";
+import { Either as EitherModule } from "../../infrastructure/Either";
 
 /**
  * Input for creating a place
@@ -29,7 +29,7 @@ export class CreatePlaceUseCase {
     private repository: PlaceRepository,
     private metricsRepository: MetricsRepository,
     private analyzesService: AnalyzesService
-  ) { }
+  ) {}
 
   async execute(input: CreatePlaceInput, userId: string): Promise<Either<Error, Place>> {
     try {

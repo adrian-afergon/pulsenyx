@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { Coordinates } from "@/domain/Coordinates";
-import { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
+import { Coordinates } from "./Coordinates";
+import { Place } from "./Place";
+import { PlaceStatus } from "./PlaceStatus";
+import { PlaceVisibility } from "./PlaceVisibility";
 
 describe("Place Entity", () => {
   const validCoordinates = new Coordinates(28.2722, -16.6431);

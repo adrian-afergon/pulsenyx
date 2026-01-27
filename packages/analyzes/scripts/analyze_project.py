@@ -1,5 +1,8 @@
 import sys
 import json
+import random
+import time
+import os
 from datetime import datetime
 
 def main():
@@ -8,6 +11,12 @@ def main():
         sys.exit(1)
     
     project_id = sys.argv[1]
+    
+    # Skip sleep during testing
+    if os.environ.get("VITEST") != "true":
+        # Simulate realistic analysis duration with random sleep (1-180 seconds)
+        sleep_duration = random.randint(1, 180)
+        time.sleep(sleep_duration)
     
     # Dummy analysis result
     result = {

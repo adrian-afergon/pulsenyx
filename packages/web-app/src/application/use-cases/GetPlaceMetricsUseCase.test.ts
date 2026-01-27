@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InvalidPlaceId, NetworkError, SimulatorTimeout } from "@/domain/errors/MetricsError";
-import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import { InvalidPlaceId, NetworkError, SimulatorTimeout } from "../../domain/errors/MetricsError";
+import type { MetricsRepository } from "../../domain/ports/MetricsRepository";
+import { Either as EitherModule } from "../../infrastructure/Either";
 import { GetPlaceMetricsUseCase } from "./GetPlaceMetricsUseCase";
 
 // Mock repository

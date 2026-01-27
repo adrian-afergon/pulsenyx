@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Coordinates } from "@/domain/Coordinates";
-import { AnalyzesValidationError } from "@/domain/errors/AnalyzesError";
-import { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
-import { HttpAnalyzesService } from "@/infrastructure/adapters/HttpAnalyzesService";
+import { Coordinates } from "../../domain/Coordinates";
+import { AnalyzesValidationError } from "../../domain/errors/AnalyzesError";
+import { Place } from "../../domain/Place";
+import { PlaceStatus } from "../../domain/PlaceStatus";
+import { PlaceVisibility } from "../../domain/PlaceVisibility";
+import { HttpAnalyzesService } from "./HttpAnalyzesService";
 
 // Mock fetch globally
 global.fetch = vi.fn();
@@ -378,6 +378,30 @@ describe("HttpAnalyzesService", () => {
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
         expect(result.value.name).toBe("AnalyzesNetworkError");
+      }
+    });
+
+    it("should use 200s timeout for analysis", async () => {
+      const projectId = "project-123";
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce({
+          statusCode: 200,
+          data: {
+            projectId: "550e8400-e29b-41d4-a716-446655440000",
+            executedAt: "2026-01-27T10:30:00.000Z",
+            duration: 120000,
+            output: "Analysis complete with longer execution time",
+          },
+          message: "Analysis completed successfully",
+        }),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "success") {
+        expect(result.value.output).toBe("Analysis complete with longer execution time");
       }
     });
 

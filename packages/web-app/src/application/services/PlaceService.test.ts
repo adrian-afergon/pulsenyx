@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { PlaceService } from "@/application/services/PlaceService";
-import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
+import { MockPlaceAdapter } from "../../infrastructure/adapters/MockPlaceAdapter";
+import { PlaceService } from "./PlaceService";
 
 describe("PlaceService", () => {
   let service: PlaceService;

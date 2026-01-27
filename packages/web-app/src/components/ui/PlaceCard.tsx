@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { IPlace } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
+import type { IPlace } from "../../domain/Place";
+import { PlaceStatus } from "../../domain/PlaceStatus";
 import styles from "./PlaceCard.module.css";
 
 interface PlaceCardProps {

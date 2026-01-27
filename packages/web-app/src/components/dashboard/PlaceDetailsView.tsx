@@ -105,6 +105,9 @@ export function PlaceDetailsView({ place }: PlaceDetailsViewProps) {
       <section className={styles.analysisSection}>
         <h2 className={styles.sectionTitle}>Project Analysis</h2>
         <AnalysisButton onTrigger={handleRunAnalysis} isLoading={isMutating} />
+        {isMutating && (
+          <p className={styles.processingMessage}>Processing may take up to 3 minutes</p>
+        )}
         <AnalysisResults result={data} error={error} />
       </section>
     </article>

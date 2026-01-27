@@ -17,7 +17,7 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
 
   constructor(
     private readonly scriptPath: string,
-    private readonly timeout: number = 30000 // 30 seconds default
+    private readonly timeout: number = 200000 // 200 seconds default (with 20s buffer for max 180s sleep)
   ) {}
 
   async execute(

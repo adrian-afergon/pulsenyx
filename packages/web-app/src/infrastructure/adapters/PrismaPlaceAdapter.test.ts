@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { PrismaPlaceAdapter } from "@/infrastructure/adapters/PrismaPlaceAdapter";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
-import { prisma } from "@/infrastructure/db";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PlaceVisibility } from "../../domain/PlaceVisibility";
+import { prisma } from "../db";
+import { PrismaPlaceAdapter } from "./PrismaPlaceAdapter";
 
-vi.mock("@/infrastructure/db", () => ({
+vi.mock("../db", () => ({
   prisma: {
     place: {
       findMany: vi.fn(),
@@ -56,9 +56,7 @@ describe("PrismaPlaceAdapter", () => {
       if (result.isRight()) {
         const places = result.value;
         expect(places).toHaveLength(2);
-        expect(places.every((p) => p.visibility === PlaceVisibility.PUBLIC)).toBe(
-          true
-        );
+        expect(places.every((p) => p.visibility === PlaceVisibility.PUBLIC)).toBe(true);
         expect(places[0].name).toBe("Public Place");
         expect(places[1].name).toBe("Another Public Place");
       }
@@ -87,9 +85,7 @@ describe("PrismaPlaceAdapter", () => {
         const places = result.value;
         expect(places).toHaveLength(1);
         expect(places[0].visibility).toBe(PlaceVisibility.PUBLIC);
-        expect(
-          places.some((p) => p.visibility === PlaceVisibility.PRIVATE)
-        ).toBe(false);
+        expect(places.some((p) => p.visibility === PlaceVisibility.PRIVATE)).toBe(false);
       }
 
       // Verify the Prisma query was called with visibility filter

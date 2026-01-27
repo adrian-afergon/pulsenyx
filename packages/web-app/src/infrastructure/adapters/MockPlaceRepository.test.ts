@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
-import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
+import { PlaceStatus } from "../../domain/PlaceStatus";
+import { PlaceVisibility } from "../../domain/PlaceVisibility";
+import { MockPlaceAdapter } from "./MockPlaceAdapter";
 
 describe("MockPlaceAdapter", () => {
   let adapter: MockPlaceAdapter;

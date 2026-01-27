@@ -24,7 +24,7 @@ import { PythonAnalysisAdapter } from "./infrastructure/PythonAnalysisAdapter.js
       provide: "AnalysisExecutor",
       useValue: new PythonAnalysisAdapter(
         join(process.cwd(), "scripts/analyze_project.py"),
-        30000 // 30 second timeout
+        200000 // 200 second timeout
       ),
     },
     {

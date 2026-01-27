@@ -3,12 +3,12 @@ import {
   AnalyzesServerError,
   AnalyzesTimeout,
   AnalyzesValidationError,
-} from "@/domain/errors/AnalyzesError";
-import type { Place } from "@/domain/Place";
-import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
-import type { AnalysisResult } from "@/domain/types";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+} from "../../domain/errors/AnalyzesError";
+import type { Place } from "../../domain/Place";
+import type { AnalyzesService } from "../../domain/ports/AnalyzesService";
+import type { AnalysisResult } from "../../domain/types";
+import type { Either } from "../Either";
+import { Either as EitherModule } from "../Either";
 
 /**
  * HttpAnalyzesService
@@ -138,12 +138,12 @@ export class HttpAnalyzesService implements AnalyzesService {
 
   /**
    * Run analysis on a project
-   * POST /projects/:id/analysis with 60s timeout
+   * POST /projects/:id/analysis with 200s timeout
    * @param projectId - The project ID to analyze
    * @returns Either<AnalyzesError, AnalysisResult>
    */
   async runAnalysis(projectId: string): Promise<Either<any, AnalysisResult>> {
-    const timeoutMs = 60000;
+    const timeoutMs = 200000;
     try {
       const response = await this.fetchWithTimeout(
         `${this.analyzesBaseUrl}/project/${projectId}/analysis`,

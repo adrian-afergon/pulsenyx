@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
-import type { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
-import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
-import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
-import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
-import { Either } from "@/infrastructure/Either";
+import type { Place } from "../../domain/Place";
+import { PlaceStatus } from "../../domain/PlaceStatus";
+import { PlaceVisibility } from "../../domain/PlaceVisibility";
+import type { AnalyzesService } from "../../domain/ports/AnalyzesService";
+import type { MetricsRepository } from "../../domain/ports/MetricsRepository";
+import { MockPlaceAdapter } from "../../infrastructure/adapters/MockPlaceAdapter";
+import { Either } from "../../infrastructure/Either";
+import { CreatePlaceUseCase } from "./CreatePlaceUseCase";
 
 // Mock MetricsRepository implementation
 class MockMetricsRepository implements MetricsRepository {

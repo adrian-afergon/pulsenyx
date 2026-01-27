@@ -1,13 +1,13 @@
 import { promises as fs } from "fs";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { AnalyzeProjectUseCase } from "@/application/AnalyzeProjectUseCase";
-import type { CreateProjectCommand } from "@/application/CreateProjectCommand";
-import { CreateProjectUseCase } from "@/application/CreateProjectUseCase";
-import type { Project } from "@/domain/Project";
-import { FileSystemProjectAdapter } from "@/infrastructure/FileSystemProjectAdapter";
-import { PythonAnalysisAdapter } from "@/infrastructure/PythonAnalysisAdapter";
-import { Either } from "@/infrastructure/shared/Either";
+import { AnalyzeProjectUseCase } from "../application/AnalyzeProjectUseCase";
+import type { CreateProjectCommand } from "../application/CreateProjectCommand";
+import { CreateProjectUseCase } from "../application/CreateProjectUseCase";
+import type { Project } from "../domain/Project";
+import { FileSystemProjectAdapter } from "../infrastructure/FileSystemProjectAdapter";
+import { PythonAnalysisAdapter } from "../infrastructure/PythonAnalysisAdapter";
+import { Either } from "../infrastructure/shared/Either";
 
 describe("Project Creation Integration Tests", () => {
   const testProjectsDir = "./test-projects-temp";
