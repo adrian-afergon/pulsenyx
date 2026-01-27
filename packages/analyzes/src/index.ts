@@ -1,8 +1,12 @@
 export { AnalyzesModule } from "./AnalyzesModule.js";
+export { AnalyzeProjectUseCase } from "./application/AnalyzeProjectUseCase.js";
 export { CreateProjectUseCase } from "./application/CreateProjectUseCase.js";
+export { Analysis } from "./domain/Analysis.js";
 export { Coordinates } from "./domain/Coordinates.js";
+export * from "./domain/errors/AnalysisError.js";
 export { Metrics } from "./domain/Metrics.js";
 export { Project } from "./domain/Project.js";
 export { ProjectId } from "./domain/ProjectId.js";
 export { FileSystemProjectAdapter } from "./infrastructure/FileSystemProjectAdapter.js";
 export { ProjectController } from "./infrastructure/ProjectController.js";
+export { PythonAnalysisAdapter } from "./infrastructure/PythonAnalysisAdapter.js";

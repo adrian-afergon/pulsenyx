@@ -1,5 +1,7 @@
 import type { Either } from "@/infrastructure/Either";
+import type { AnalyzesError } from "../errors/AnalyzesError";
 import type { Place } from "../Place";
+import type { AnalysisResult } from "../types";
 
 /**
  * AnalyzesService port interface
@@ -7,4 +9,5 @@ import type { Place } from "../Place";
  */
 export interface AnalyzesService {
   createProject(place: Place, metricsData: string): Promise<Either<Error, void>>;
+  runAnalysis(projectId: string): Promise<Either<AnalyzesError, AnalysisResult>>;
 }

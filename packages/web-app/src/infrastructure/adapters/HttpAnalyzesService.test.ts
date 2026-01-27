@@ -297,4 +297,148 @@ describe("HttpAnalyzesService", () => {
       }
     });
   });
+
+  describe("runAnalysis", () => {
+    it("should send POST request to analysis endpoint and return success result", async () => {
+      const projectId = "project-123";
+      const analysisOutput = "Analysis results here";
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce({
+          status: "success",
+          output: analysisOutput,
+        }),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "success") {
+        expect(result.value.output).toBe(analysisOutput);
+      }
+      expect(global.fetch).toHaveBeenCalledWith(
+        `http://localhost:3001/projects/${projectId}/analysis`,
+        expect.objectContaining({
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+    });
+
+    it("should return error when server returns 4xx status", async () => {
+      const projectId = "project-123";
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.name).toBe("AnalyzesValidationError");
+      }
+    });
+
+    it("should return error when server returns 5xx status", async () => {
+      const projectId = "project-123";
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.name).toBe("AnalyzesServerError");
+      }
+    });
+
+    it("should handle timeout errors during analysis", async () => {
+      const projectId = "project-123";
+      const error = new Error("Timeout");
+      error.name = "AbortError";
+      (global.fetch as any).mockRejectedValueOnce(error);
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.name).toBe("AnalyzesTimeout");
+      }
+    });
+
+    it("should handle network errors during analysis", async () => {
+      const projectId = "project-123";
+      (global.fetch as any).mockRejectedValueOnce(new TypeError("Network error"));
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.name).toBe("AnalyzesNetworkError");
+      }
+    });
+
+    it("should validate analysis result format", async () => {
+      const projectId = "project-123";
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce({
+          invalidField: "data",
+        }),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.name).toBe("AnalyzesValidationError");
+        expect(result.value.message).toContain("Invalid analysis result format");
+      }
+    });
+
+    it("should handle error status in analysis result", async () => {
+      const projectId = "project-123";
+      const errorMessage = "Analysis failed";
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce({
+          status: "error",
+          message: errorMessage,
+          code: "ANALYSIS_ERROR",
+        }),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "error") {
+        expect(result.value.message).toBe(errorMessage);
+        expect(result.value.code).toBe("ANALYSIS_ERROR");
+      }
+    });
+
+    it("should return analysis result with metadata", async () => {
+      const projectId = "project-123";
+      const analysisOutput = "Analysis results";
+      const metadata = { duration: 1234, version: "1.0" };
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce({
+          status: "success",
+          output: analysisOutput,
+          metadata,
+        }),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "success") {
+        expect(result.value.metadata).toEqual(metadata);
+      }
+    });
+  });
 });

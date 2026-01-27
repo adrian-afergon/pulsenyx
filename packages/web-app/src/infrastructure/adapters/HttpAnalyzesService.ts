@@ -6,6 +6,7 @@ import {
 } from "@/domain/errors/AnalyzesError";
 import type { Place } from "@/domain/Place";
 import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
+import type { AnalysisResult } from "@/domain/types";
 import type { Either } from "@/infrastructure/Either";
 import { Either as EitherModule } from "@/infrastructure/Either";
 
@@ -133,5 +134,90 @@ export class HttpAnalyzesService implements AnalyzesService {
         error instanceof Error ? error : new AnalyzesNetworkError("Unknown error occurred")
       );
     }
+  }
+
+  /**
+   * Run analysis on a project
+   * POST /projects/:id/analysis with 60s timeout
+   * @param projectId - The project ID to analyze
+   * @returns Either<AnalyzesError, AnalysisResult>
+   */
+  async runAnalysis(projectId: string): Promise<Either<any, AnalysisResult>> {
+    const timeoutMs = 60000;
+    try {
+      const response = await this.fetchWithTimeout(
+        `${this.analyzesBaseUrl}/projects/${projectId}/analysis`,
+        { method: "POST", headers: { "Content-Type": "application/json" } },
+        timeoutMs
+      );
+
+      if (!response.ok) {
+        return this.handleAnalysisError(response);
+      }
+
+      const data = await response.json();
+      return this.validateAnalysisResult(data);
+    } catch (error) {
+      return this.handleAnalysisNetworkError(error);
+    }
+  }
+
+  /**
+   * Fetch with timeout support
+   */
+  private async fetchWithTimeout(
+    url: string,
+    init: RequestInit,
+    timeoutMs: number
+  ): Promise<Response> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      return await fetch(url, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  /**
+   * Handle analysis error responses
+   */
+  private handleAnalysisError(response: Response): Either<any, AnalysisResult> {
+    if (response.status >= 400 && response.status < 500) {
+      return EitherModule.left(new AnalyzesValidationError("Validation error"));
+    }
+    return EitherModule.left(
+      new AnalyzesServerError(`Server error: ${response.status}`, response.status)
+    );
+  }
+
+  /**
+   * Validate analysis result format
+   */
+  private validateAnalysisResult(data: unknown): Either<any, AnalysisResult> {
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "status" in data &&
+      (data.status === "success" || data.status === "error")
+    ) {
+      return EitherModule.right(data as AnalysisResult);
+    }
+    return EitherModule.left(new AnalyzesValidationError("Invalid analysis result format"));
+  }
+
+  /**
+   * Handle network and timeout errors
+   */
+  private handleAnalysisNetworkError(error: unknown): Either<any, AnalysisResult> {
+    if (error instanceof Error && error.name === "AbortError") {
+      return EitherModule.left(new AnalyzesTimeout("Analysis request timed out"));
+    }
+    if (error instanceof TypeError) {
+      return EitherModule.left(new AnalyzesNetworkError(`Network error: ${error.message}`, error));
+    }
+    console.error("HttpAnalyzesService.runAnalysis error:", error);
+    return EitherModule.left(new AnalyzesNetworkError("Unknown error occurred"));
   }
 }
