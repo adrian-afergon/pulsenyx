@@ -5,16 +5,15 @@ import {
   GatewayTimeoutException,
   HttpCode,
   HttpStatus,
-  Inject,
   InternalServerErrorException,
   Logger,
   NotFoundException,
   Param,
   Post,
 } from "@nestjs/common";
-import { AnalyzeProjectUseCase } from "../application/AnalyzeProjectUseCase.js";
+import type { AnalyzeProjectUseCase } from "../application/AnalyzeProjectUseCase.js";
 import type { CreateProjectCommand } from "../application/CreateProjectCommand.js";
-import { CreateProjectUseCase } from "../application/CreateProjectUseCase.js";
+import type { CreateProjectUseCase } from "../application/CreateProjectUseCase.js";
 import type { Project } from "../domain/Project.js";
 import type { Either } from "./shared/Either.js";
 
@@ -27,8 +26,8 @@ export class ProjectController {
   private readonly logger = new Logger(ProjectController.name);
 
   constructor(
-    @Inject(CreateProjectUseCase) private readonly createProjectUseCase: CreateProjectUseCase,
-    @Inject(AnalyzeProjectUseCase) private readonly analyzeProjectUseCase: AnalyzeProjectUseCase
+    private readonly createProjectUseCase: CreateProjectUseCase,
+    private readonly analyzeProjectUseCase: AnalyzeProjectUseCase
   ) {}
 
   @Post()
