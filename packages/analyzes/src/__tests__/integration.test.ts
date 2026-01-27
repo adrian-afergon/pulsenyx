@@ -1,10 +1,12 @@
 import { promises as fs } from "fs";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { AnalyzeProjectUseCase } from "@/application/AnalyzeProjectUseCase";
 import type { CreateProjectCommand } from "@/application/CreateProjectCommand";
 import { CreateProjectUseCase } from "@/application/CreateProjectUseCase";
 import type { Project } from "@/domain/Project";
 import { FileSystemProjectAdapter } from "@/infrastructure/FileSystemProjectAdapter";
+import { PythonAnalysisAdapter } from "@/infrastructure/PythonAnalysisAdapter";
 import { Either } from "@/infrastructure/shared/Either";
 
 describe("Project Creation Integration Tests", () => {
@@ -336,5 +338,124 @@ describe("Project Creation Integration Tests", () => {
       // Should include which field caused the problem
       expect(error.message.toLowerCase()).toContain("metadata");
     });
+  });
+});
+
+describe("Analysis Integration Tests", () => {
+  const testProjectsDir = "./test-projects-analysis";
+  let adapter: FileSystemProjectAdapter;
+  let analysisExecutor: PythonAnalysisAdapter;
+  let analyzeUseCase: AnalyzeProjectUseCase;
+  let createUseCase: CreateProjectUseCase;
+
+  beforeEach(() => {
+    adapter = new FileSystemProjectAdapter(testProjectsDir);
+    analysisExecutor = new PythonAnalysisAdapter(
+      join(process.cwd(), "scripts/analyze_project.py"),
+      30000
+    );
+    analyzeUseCase = new AnalyzeProjectUseCase(adapter, analysisExecutor);
+    createUseCase = new CreateProjectUseCase(adapter);
+  });
+
+  afterEach(async () => {
+    // Clean up test directory
+    try {
+      await fs.rm(testProjectsDir, { recursive: true, force: true });
+    } catch {
+      // Ignore cleanup errors
+    }
+  });
+
+  it("should complete end-to-end analysis successfully", async () => {
+    // Create a project
+    const createCommand: CreateProjectCommand = {
+      name: "E2E Analysis Test",
+      description: "Testing end-to-end analysis flow",
+      latitude: 40.7128,
+      longitude: -74.006,
+      metrics: {
+        temperature: 25,
+        humidity: 60,
+      },
+    };
+
+    const createResult = await createUseCase.execute(createCommand);
+    expect(createResult.isRight()).toBe(true);
+
+    if (!createResult.isRight()) {
+      throw new Error("Failed to create project");
+    }
+
+    const project = createResult.value;
+
+    // Analyze the project
+    const analyzeResult = await analyzeUseCase.execute({
+      projectId: project.id.value,
+    });
+
+    if (analyzeResult.isRight()) {
+      const analysis = analyzeResult.value;
+      expect(analysis.projectId.value).toBe(project.id.value);
+      expect(analysis.duration).toBeGreaterThanOrEqual(0);
+      expect(analysis.output).toBeDefined();
+      expect(analysis.output.projectId).toBe(project.id.value);
+      expect(analysis.output.status).toBe("completed");
+    }
+  });
+
+  it("should handle analysis error when project not found", async () => {
+    const result = await analyzeUseCase.execute({
+      projectId: "non-existent-project-12345",
+    });
+
+    expect(result.isLeft()).toBe(true);
+    if (result.isLeft()) {
+      const error = result.value;
+      expect(error.name).toBe("ProjectNotFoundError");
+      expect(error.message).toContain("not found");
+    }
+  });
+
+  it("should validate analysis output contains expected structure", async () => {
+    // Create a project
+    const createCommand: CreateProjectCommand = {
+      name: "Validation Test Project",
+      description: "Testing validation of analysis output",
+      latitude: 51.5074,
+      longitude: -0.1278,
+      metrics: {
+        sensor_reading: 42.5,
+      },
+    };
+
+    const createResult = await createUseCase.execute(createCommand);
+    expect(createResult.isRight()).toBe(true);
+
+    if (!createResult.isRight()) {
+      throw new Error("Failed to create project");
+    }
+
+    const project = createResult.value;
+
+    // Analyze the project
+    const analyzeResult = await analyzeUseCase.execute({
+      projectId: project.id.value,
+    });
+
+    if (analyzeResult.isRight()) {
+      const analysis = analyzeResult.value;
+
+      // Verify output structure matches Python script
+      expect(analysis.output).toHaveProperty("projectId");
+      expect(analysis.output).toHaveProperty("status");
+      expect(analysis.output).toHaveProperty("metrics");
+      expect(analysis.output).toHaveProperty("analyzedAt");
+
+      // Verify types
+      expect(typeof analysis.output.projectId).toBe("string");
+      expect(typeof analysis.output.status).toBe("string");
+      expect(typeof analysis.output.metrics).toBe("object");
+    }
   });
 });

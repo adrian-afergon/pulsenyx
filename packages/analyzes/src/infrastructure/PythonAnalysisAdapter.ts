@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { spawn } from "child_process";
 import { AnalysisExecutionError, AnalysisTimeoutError } from "../domain/errors/AnalysisError.js";
 import type { ProjectId } from "../domain/ProjectId.js";
@@ -13,6 +13,8 @@ import { Either as EitherModule } from "./shared/Either.js";
  */
 @Injectable()
 export class PythonAnalysisAdapter implements AnalysisExecutor {
+  private readonly logger = new Logger(PythonAnalysisAdapter.name);
+
   constructor(
     private readonly scriptPath: string,
     private readonly timeout: number = 30000 // 30 seconds default
@@ -28,12 +30,22 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
       let processKilled = false;
 
       try {
+        this.logger.log(
+          `[PythonAnalysisAdapter] Spawning Python process for project: ${projectId.value}, script: ${this.scriptPath}`
+        );
         const process = spawn("python3", [this.scriptPath, projectId.value], {
           timeout: this.timeout,
         });
 
+        this.logger.debug(
+          `[PythonAnalysisAdapter] Python process spawned with PID: ${process.pid}`
+        );
+
         // Set timeout timer
         timeoutHandle = setTimeout(() => {
+          this.logger.warn(
+            `[PythonAnalysisAdapter] Analysis timeout exceeded (${this.timeout}ms) for project: ${projectId.value}, killing process`
+          );
           processKilled = true;
           process.kill();
           resolve(
@@ -45,10 +57,12 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
 
         process.stdout.on("data", (data: Buffer) => {
           stdout += data.toString();
+          this.logger.debug(`[PythonAnalysisAdapter] Received stdout chunk (${data.length} bytes)`);
         });
 
         process.stderr.on("data", (data: Buffer) => {
           stderr += data.toString();
+          this.logger.warn(`[PythonAnalysisAdapter] Received stderr: ${data.toString()}`);
         });
 
         process.on("close", (code: number) => {
@@ -57,10 +71,20 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
           }
 
           if (processKilled) {
+            this.logger.debug(
+              `[PythonAnalysisAdapter] Process already killed by timeout for project: ${projectId.value}`
+            );
             return; // Already resolved by timeout
           }
 
+          this.logger.log(
+            `[PythonAnalysisAdapter] Python process exited with code ${code} for project: ${projectId.value}`
+          );
+
           if (code !== 0) {
+            this.logger.error(
+              `[PythonAnalysisAdapter] Python process failed for project ${projectId.value}. Exit code: ${code}, stderr: ${stderr}`
+            );
             resolve(
               EitherModule.left(
                 new AnalysisExecutionError(
@@ -69,10 +93,16 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
               )
             );
           } else if (!stdout) {
+            this.logger.error(
+              `[PythonAnalysisAdapter] Python process produced no output for project: ${projectId.value}`
+            );
             resolve(
               EitherModule.left(new AnalysisExecutionError("Python process produced no output"))
             );
           } else {
+            this.logger.debug(
+              `[PythonAnalysisAdapter] Python process succeeded, output length: ${stdout.length} for project: ${projectId.value}`
+            );
             resolve(EitherModule.right(stdout.trim()));
           }
         });
@@ -82,6 +112,9 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
             clearTimeout(timeoutHandle);
           }
 
+          this.logger.error(
+            `[PythonAnalysisAdapter] Failed to spawn Python process for project ${projectId.value}: ${error.message}`
+          );
           resolve(
             EitherModule.left(
               new AnalysisExecutionError(`Failed to spawn Python process: ${error.message}`)
@@ -93,6 +126,9 @@ export class PythonAnalysisAdapter implements AnalysisExecutor {
           clearTimeout(timeoutHandle);
         }
 
+        this.logger.error(
+          `[PythonAnalysisAdapter] Unexpected error for project ${projectId.value}: ${error instanceof Error ? error.message : "Unknown error"}`
+        );
         resolve(
           EitherModule.left(
             new AnalysisExecutionError(

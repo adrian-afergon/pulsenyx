@@ -97,6 +97,7 @@ describe("Analysis Value Object", () => {
       const error = result.value;
       expect(error.name).toBe("InvalidAnalysisOutputError");
       expect(error.message).toContain("Failed to parse");
+      expect(error.message).toContain("invalid json {");
     }
   });
 

@@ -58,11 +58,9 @@ export class Analysis {
 
       return Analysis.create(projectId, executedAt, duration, output);
     } catch (error) {
-      return EitherModule.left(
-        new InvalidAnalysisOutputError(
-          `Failed to parse analysis output: ${error instanceof Error ? error.message : "Unknown error"}`
-        )
-      );
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const detailedMessage = `Failed to parse analysis output: ${errorMessage}. Raw output (first 500 chars): ${jsonString.substring(0, 500)}`;
+      return EitherModule.left(new InvalidAnalysisOutputError(detailedMessage));
     }
   }
 

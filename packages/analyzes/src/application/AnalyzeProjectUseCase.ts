@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Analysis } from "../domain/Analysis.js";
 import {
   type AnalysisExecutionError,
@@ -19,6 +19,8 @@ import type { AnalyzeProjectCommand } from "./AnalyzeProjectCommand.js";
  */
 @Injectable()
 export class AnalyzeProjectUseCase {
+  private readonly logger = new Logger(AnalyzeProjectUseCase.name);
+
   constructor(
     private readonly projectRepository: ProjectRepository,
     private readonly analysisExecutor: AnalysisExecutor
@@ -35,35 +37,58 @@ export class AnalyzeProjectUseCase {
       Analysis
     >
   > {
+    this.logger.log(`[AnalyzeProjectUseCase] Starting analysis for project: ${command.projectId}`);
+
     // Create and validate ProjectId
     const projectIdResult = ProjectId.create(command.projectId);
     if (projectIdResult.isLeft()) {
+      this.logger.error(`[AnalyzeProjectUseCase] Invalid project ID: ${command.projectId}`);
       return EitherModule.left(new ProjectNotFoundError("Invalid project ID"));
     }
     const projectId = projectIdResult.value;
+    this.logger.debug(`[AnalyzeProjectUseCase] ProjectId validated: ${projectId.value}`);
 
     // Check if project exists
     const projectResult = await this.projectRepository.findById(projectId);
     if (projectResult.isLeft()) {
+      this.logger.warn(`[AnalyzeProjectUseCase] Project not found: ${projectId.value}`);
       return EitherModule.left(
         new ProjectNotFoundError(`Project with ID ${projectId.value} not found`)
       );
     }
+    this.logger.debug(`[AnalyzeProjectUseCase] Project found in repository: ${projectId.value}`);
 
     // Execute analysis
     const startTime = Date.now();
+    this.logger.log(
+      `[AnalyzeProjectUseCase] Starting Python analysis executor for project: ${projectId.value}`
+    );
     const analysisResult = await this.analysisExecutor.execute(projectId);
 
     if (analysisResult.isLeft()) {
+      const error = analysisResult.value;
+      this.logger.error(
+        `[AnalyzeProjectUseCase] Analysis execution failed for project ${projectId.value}: ${error.message}`
+      );
       return EitherModule.left(analysisResult.value);
     }
 
     const jsonString = analysisResult.value;
     const duration = Date.now() - startTime;
+    this.logger.debug(
+      `[AnalyzeProjectUseCase] Python analysis completed in ${duration}ms, output length: ${jsonString.length}`
+    );
 
     // Parse and create Analysis value object
+    this.logger.debug(
+      `[AnalyzeProjectUseCase] Parsing Python output for project: ${projectId.value}`
+    );
     const analysisOutput = Analysis.fromPythonOutput(projectId, jsonString);
     if (analysisOutput.isLeft()) {
+      const error = analysisOutput.value;
+      this.logger.error(
+        `[AnalyzeProjectUseCase] Failed to parse analysis output for project ${projectId.value}: ${error.message}. Raw output: ${jsonString}`
+      );
       return EitherModule.left(analysisOutput.value);
     }
 
@@ -76,6 +101,9 @@ export class AnalyzeProjectUseCase {
       analysis.output
     );
 
+    this.logger.log(
+      `[AnalyzeProjectUseCase] Analysis completed successfully for project: ${projectId.value}, duration: ${duration}ms`
+    );
     return analysisWithDuration;
   }
 }
