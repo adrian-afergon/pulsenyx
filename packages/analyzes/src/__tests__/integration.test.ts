@@ -191,4 +191,150 @@ describe("Project Creation Integration Tests", () => {
 
     expect(project1.id.value).not.toBe(project2.id.value);
   });
+
+  describe("Invalid Metrics Scenarios", () => {
+    it("should reject empty metrics object", async () => {
+      const command: CreateProjectCommand = {
+        name: "Empty Metrics Project",
+        description: "Testing empty metrics rejection",
+        latitude: 0,
+        longitude: 0,
+        metrics: {},
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      expect(error.message).toContain("at least one key-value pair");
+    });
+
+    it("should reject metrics with null values", async () => {
+      const command: CreateProjectCommand = {
+        name: "Null Metrics Project",
+        description: "Testing null value rejection",
+        latitude: 0,
+        longitude: 0,
+        metrics: { temperature: null } as any,
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      expect(error.message).toContain("null or undefined");
+    });
+
+    it("should reject metrics with undefined values", async () => {
+      const command: CreateProjectCommand = {
+        name: "Undefined Metrics Project",
+        description: "Testing undefined value rejection",
+        latitude: 0,
+        longitude: 0,
+        metrics: { temperature: undefined } as any,
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      expect(error.message).toContain("null or undefined");
+    });
+
+    it("should reject metrics with nested objects", async () => {
+      const command: CreateProjectCommand = {
+        name: "Nested Object Metrics Project",
+        description: "Testing nested object rejection",
+        latitude: 0,
+        longitude: 0,
+        metrics: {
+          temperature: 25,
+          location: { latitude: 0, longitude: 0 },
+        } as any,
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      expect(error.message).toContain("nested object or array");
+    });
+
+    it("should reject metrics with array values", async () => {
+      const command: CreateProjectCommand = {
+        name: "Array Metrics Project",
+        description: "Testing array value rejection",
+        latitude: 0,
+        longitude: 0,
+        metrics: {
+          temperature: 25,
+          readings: [1, 2, 3],
+        } as any,
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      expect(error.message).toContain("nested object or array");
+    });
+
+    it("should reject metrics with boolean values", async () => {
+      const command: CreateProjectCommand = {
+        name: "Boolean Metrics Project",
+        description: "Testing boolean value rejection",
+        latitude: 0,
+        longitude: 0,
+        metrics: {
+          temperature: 25,
+          active: true,
+        } as any,
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      expect(error.message).toContain("number or string");
+    });
+
+    it("should accept mixed valid metrics with numbers and strings", async () => {
+      const command: CreateProjectCommand = {
+        name: "Mixed Valid Metrics",
+        description: "Testing mixed valid metrics",
+        latitude: 0,
+        longitude: 0,
+        metrics: {
+          temperature: 25,
+          humidity: "60%",
+          pressure: 1013,
+          status: "operational",
+        },
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isRight()).toBe(true);
+    });
+
+    it("should provide descriptive error messages for invalid metrics", async () => {
+      const command: CreateProjectCommand = {
+        name: "Descriptive Error Test",
+        description: "Testing descriptive error messages",
+        latitude: 0,
+        longitude: 0,
+        metrics: {
+          temperature: 25,
+          metadata: { type: "sensor" },
+        } as any,
+      };
+
+      const result = await useCase.execute(command);
+
+      expect(result.isLeft()).toBe(true);
+      const error = result.value as Error;
+      // Should include which field caused the problem
+      expect(error.message.toLowerCase()).toContain("metadata");
+    });
+  });
 });

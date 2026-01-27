@@ -6,7 +6,7 @@ The `HttpAnalyzesService` currently sends raw CSV strings for metrics, but the `
 ## Slices
 | # | Slice | User Value | Status | Dependencies |
 |---|-------|------------|--------|--------------|
-| 1 | map-metrics | Correct data structure propagation and validation | pending | - |
+| 1 | map-metrics | Correct data structure propagation and validation | done | - |
 
 ## Architecture Notes
 - **Frontend**: A private `parseMetricsCsv` method will be added to `HttpAnalyzesService` to transform "Header + Multiple Rows" CSV strings into `Record<string, number|string>`. Numeric values will be auto-converted.
