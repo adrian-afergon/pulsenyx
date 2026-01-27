@@ -143,40 +143,26 @@ describe("HttpAnalyzesService", () => {
       });
     });
 
-    it("should return empty object for header-only CSV", async () => {
+    it("should return Left(error) for header-only CSV", async () => {
       const csvData = "Header1,Header2,Header3";
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: true,
-        text: vi.fn().mockResolvedValueOnce(""),
-      });
 
       const result = await service.createProject(mockPlace, csvData);
 
-      expect(result.isRight()).toBe(true);
-
-      const callArgs = (global.fetch as any).mock.calls[0];
-      const bodyString = callArgs[1].body;
-      const parsedBody = JSON.parse(bodyString);
-
-      expect(parsedBody.metrics).toEqual({});
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.message).toContain("metrics object cannot be empty");
+      }
     });
 
-    it("should return empty object for empty CSV", async () => {
+    it("should return Left(error) for empty CSV", async () => {
       const csvData = "";
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: true,
-        text: vi.fn().mockResolvedValueOnce(""),
-      });
 
       const result = await service.createProject(mockPlace, csvData);
 
-      expect(result.isRight()).toBe(true);
-
-      const callArgs = (global.fetch as any).mock.calls[0];
-      const bodyString = callArgs[1].body;
-      const parsedBody = JSON.parse(bodyString);
-
-      expect(parsedBody.metrics).toEqual({});
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.message).toContain("metrics object cannot be empty");
+      }
     });
 
     it("should handle whitespace in keys and values", async () => {
@@ -247,10 +233,10 @@ describe("HttpAnalyzesService", () => {
       const bodyString = callArgs[1].body;
       const parsedBody = JSON.parse(bodyString);
 
+      // Verify property names are corrected: name and description (not placeName/placeDescription)
       expect(parsedBody).toEqual({
-        placeId: mockPlace.id,
-        placeName: mockPlace.name,
-        placeDescription: mockPlace.description,
+        name: mockPlace.name,
+        description: mockPlace.description,
         latitude: mockPlace.coordinates.latitude,
         longitude: mockPlace.coordinates.longitude,
         metrics: {
@@ -258,6 +244,8 @@ describe("HttpAnalyzesService", () => {
           humidity: 65,
         },
       });
+      // Verify placeId is NOT in the request body
+      expect(parsedBody).not.toHaveProperty("placeId");
     });
 
     it("should return error when fetch fails with non-ok status", async () => {

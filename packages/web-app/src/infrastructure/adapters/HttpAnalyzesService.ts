@@ -68,10 +68,18 @@ export class HttpAnalyzesService implements AnalyzesService {
       const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
         const metricsObject = this.parseMetricsCsv(metricsData);
+
+        // Validate that metrics is not empty
+        if (Object.keys(metricsObject).length === 0) {
+          clearTimeout(timeoutId);
+          return EitherModule.left(
+            new Error("Metrics validation failed: metrics object cannot be empty")
+          );
+        }
+
         const requestBody = {
-          placeId: place.id,
-          placeName: place.name,
-          placeDescription: place.description,
+          name: place.name,
+          description: place.description,
           latitude: place.coordinates.latitude,
           longitude: place.coordinates.longitude,
           metrics: metricsObject,

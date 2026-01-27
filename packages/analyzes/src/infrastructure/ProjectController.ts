@@ -4,6 +4,7 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
+  Inject,
   InternalServerErrorException,
   Post,
 } from "@nestjs/common";
@@ -18,7 +19,7 @@ import type { Either } from "./shared/Either.js";
  */
 @Controller("project")
 export class ProjectController {
-  constructor(private readonly createProjectUseCase: CreateProjectUseCase) { }
+  constructor(@Inject(CreateProjectUseCase) private readonly createProjectUseCase: CreateProjectUseCase) { }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -28,7 +29,7 @@ export class ProjectController {
     if (result.isLeft()) {
       const error = result.value;
 
-      // Map domain errors to appropriate HTTP exceptions
+      // Map domain errors to appropriate HTTP exceptions with detailed information
       if (
         error.name === "InvalidCoordinatesError" ||
         error.name === "InvalidProjectNameError" ||
@@ -36,7 +37,15 @@ export class ProjectController {
         error.name === "InvalidMetricsError" ||
         error.name === "InvalidProjectIdError"
       ) {
-        throw new BadRequestException(error.message);
+        // Log specific validation error for debugging
+        console.error(`Validation error [${error.name}]:`, error.message);
+
+        throw new BadRequestException({
+          statusCode: HttpStatus.BAD_REQUEST,
+          message: error.message,
+          error: error.name,
+          timestamp: new Date().toISOString(),
+        });
       }
 
       throw new InternalServerErrorException(error.message);
