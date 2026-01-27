@@ -1,11 +1,11 @@
-import { Coordinates } from "@/domain/Coordinates";
-import { PlaceNotFoundError, UnauthorizedAccessError } from "@/domain/errors/PlaceError";
-import { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
-import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import { Coordinates } from "../../domain/Coordinates";
+import { PlaceNotFoundError, UnauthorizedAccessError } from "../../domain/errors/PlaceError";
+import { Place } from "../../domain/Place";
+import { PlaceStatus } from "../../domain/PlaceStatus";
+import { PlaceVisibility } from "../../domain/PlaceVisibility";
+import type { PlaceRepository } from "../../domain/ports/PlaceRepository";
+import type { Either } from "../Either";
+import { Either as EitherModule } from "../Either";
 
 /**
  * MockPlaceRepository adapter

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { PlaceCard } from "@/components/ui/PlaceCard";
-import { PlaceGrid } from "@/components/ui/PlaceGrid";
-import { Coordinates } from "@/domain/Coordinates";
-import { Place } from "@/domain/Place";
-import { PlaceStatus } from "@/domain/PlaceStatus";
-import { PlaceVisibility } from "@/domain/PlaceVisibility";
+import { Coordinates } from "../../domain/Coordinates";
+import { Place } from "../../domain/Place";
+import { PlaceStatus } from "../../domain/PlaceStatus";
+import { PlaceVisibility } from "../../domain/PlaceVisibility";
+import { PlaceCard } from "./PlaceCard";
+import { PlaceGrid } from "./PlaceGrid";
 
 describe("PlaceCard Component", () => {
   const mockPlace = Place.create(

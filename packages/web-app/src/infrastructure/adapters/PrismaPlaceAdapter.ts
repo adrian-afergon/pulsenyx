@@ -1,13 +1,13 @@
-import { Coordinates } from "@/domain/Coordinates";
-import { PlaceNotFoundError, UnauthorizedAccessError } from "@/domain/errors/PlaceError";
-import { Place } from "@/domain/Place";
-import type { PlaceStatus } from "@/domain/PlaceStatus";
-import type { PlaceVisibility } from "@/domain/PlaceVisibility";
-import { PlaceVisibility as PlaceVisibilityEnum } from "@/domain/PlaceVisibility";
-import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
-import { prisma } from "@/infrastructure/db";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import { Coordinates } from "../../domain/Coordinates";
+import { PlaceNotFoundError, UnauthorizedAccessError } from "../../domain/errors/PlaceError";
+import { Place } from "../../domain/Place";
+import type { PlaceStatus } from "../../domain/PlaceStatus";
+import type { PlaceVisibility } from "../../domain/PlaceVisibility";
+import { PlaceVisibility as PlaceVisibilityEnum } from "../../domain/PlaceVisibility";
+import type { PlaceRepository } from "../../domain/ports/PlaceRepository";
+import { prisma } from "../db";
+import type { Either } from "../Either";
+import { Either as EitherModule } from "../Either";
 
 /**
  * PrismaPlaceAdapter

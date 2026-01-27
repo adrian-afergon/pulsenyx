@@ -22,10 +22,16 @@ FROM node:24-alpine
 
 WORKDIR /app
 
+# Install Python for analysis scripts
+RUN apk add --no-cache python3 py3-pip
+
 # Copy built application from builder
 COPY --from=builder /app/packages/analyzes/package.json ./package.json
 COPY --from=builder /app/packages/analyzes/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
+
+# Copy scripts directory
+COPY --from=builder /app/packages/analyzes/scripts ./scripts
 
 # Create data directory for storage
 RUN mkdir -p /app/data

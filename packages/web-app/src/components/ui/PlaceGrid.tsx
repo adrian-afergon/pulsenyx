@@ -1,4 +1,4 @@
-import type { IPlace } from "@/domain/Place";
+import type { IPlace } from "../../domain/Place";
 import { PlaceCard } from "./PlaceCard";
 import styles from "./PlaceGrid.module.css";
 

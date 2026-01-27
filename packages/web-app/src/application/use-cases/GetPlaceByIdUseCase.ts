@@ -1,9 +1,9 @@
-import type { PlaceError } from "@/domain/errors/PlaceError";
-import { PlaceNotFoundError } from "@/domain/errors/PlaceError";
-import type { Place } from "@/domain/Place";
-import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import type { PlaceError } from "../../domain/errors/PlaceError";
+import { PlaceNotFoundError } from "../../domain/errors/PlaceError";
+import type { Place } from "../../domain/Place";
+import type { PlaceRepository } from "../../domain/ports/PlaceRepository";
+import type { Either } from "../../infrastructure/Either";
+import { Either as EitherModule } from "../../infrastructure/Either";
 
 /**
  * GetPlaceByIdUseCase

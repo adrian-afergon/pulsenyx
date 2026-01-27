@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { serializeError, serializeEither } from "@/infrastructure/serialization";
-import { Either } from "@/infrastructure/Either";
+import { describe, expect, it } from "vitest";
+import { Either } from "./Either";
+import { serializeEither, serializeError } from "./serialization";
 
 describe("Serialization Utilities", () => {
   describe("serializeError", () => {

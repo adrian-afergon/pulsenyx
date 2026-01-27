@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NetworkError, SimulatorTimeout } from "@/domain/errors/MetricsError";
+import { NetworkError, SimulatorTimeout } from "../../domain/errors/MetricsError";
 import { HttpMetricsAdapter } from "./HttpMetricsAdapter";
 
 // Mock fetch globally

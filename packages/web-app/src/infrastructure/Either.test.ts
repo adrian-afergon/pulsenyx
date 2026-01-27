@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Either } from "@/infrastructure/Either";
+import { Either } from "./Either";
 
 describe("Either Monad", () => {
   describe("Left", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PlaceNotFoundError } from "@/domain/errors/PlaceError";
-import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
+import { PlaceNotFoundError } from "../../domain/errors/PlaceError";
+import { MockPlaceAdapter } from "../../infrastructure/adapters/MockPlaceAdapter";
 import { GetPlaceByIdUseCase } from "./GetPlaceByIdUseCase";
 
 describe("GetPlaceByIdUseCase", () => {

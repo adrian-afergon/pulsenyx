@@ -1,8 +1,8 @@
-import type { MetricsError } from "@/domain/errors/MetricsError";
-import { InvalidPlaceId } from "@/domain/errors/MetricsError";
-import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import type { MetricsError } from "../../domain/errors/MetricsError";
+import { InvalidPlaceId } from "../../domain/errors/MetricsError";
+import type { MetricsRepository } from "../../domain/ports/MetricsRepository";
+import type { Either } from "../../infrastructure/Either";
+import { Either as EitherModule } from "../../infrastructure/Either";
 
 /**
  * GetPlaceMetricsUseCase

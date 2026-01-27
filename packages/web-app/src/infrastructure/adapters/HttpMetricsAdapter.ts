@@ -1,7 +1,7 @@
-import { NetworkError, SimulatorTimeout } from "@/domain/errors/MetricsError";
-import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
-import type { Either } from "@/infrastructure/Either";
-import { Either as EitherModule } from "@/infrastructure/Either";
+import { NetworkError, SimulatorTimeout } from "../../domain/errors/MetricsError";
+import type { MetricsRepository } from "../../domain/ports/MetricsRepository";
+import type { Either } from "../Either";
+import { Either as EitherModule } from "../Either";
 
 /**
  * HttpMetricsAdapter

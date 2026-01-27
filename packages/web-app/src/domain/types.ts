@@ -19,3 +19,12 @@ export interface PlaceDTO {
   };
   metricsData?: string | null;
 }
+
+/**
+ * AnalysisResult - Discriminated union representing the outcome of project analysis
+ * Success case: contains output and optional metadata
+ * Error case: contains error message and optional code
+ */
+export type AnalysisResult =
+  | { status: "success"; output: string; metadata?: Record<string, unknown> }
+  | { status: "error"; message: string; code?: string };

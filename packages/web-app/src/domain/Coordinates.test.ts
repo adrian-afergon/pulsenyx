@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { Coordinates } from "@/domain/Coordinates";
+import { describe, expect, it } from "vitest";
+import { Coordinates } from "./Coordinates";
 
 describe("Coordinates Value Object", () => {
   it("should create valid coordinates", () => {

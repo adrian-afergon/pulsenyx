@@ -1,6 +1,6 @@
-import type { Place } from "@/domain/Place";
-import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
-import type { Either } from "@/infrastructure/Either";
+import type { Place } from "../../domain/Place";
+import type { PlaceRepository } from "../../domain/ports/PlaceRepository";
+import type { Either } from "../../infrastructure/Either";
 
 /**
  * PlaceService application service
