@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import type { AnalysisResult } from "@/app/actions/analysis";
+import type { AnalysisError } from "@/infrastructure/swr/useProjectAnalysis";
 import styles from "./AnalysisResults.module.css";
 
 interface AnalysisResultsProps {
   result: AnalysisResult | null;
-  error: string | null;
+  error: AnalysisError | null;
 }
 
 /**
@@ -38,7 +39,8 @@ export function AnalysisResults({ result, error }: AnalysisResultsProps) {
     return (
       <div className={styles.errorContainer} role="alert">
         <h3 className={styles.errorTitle}>Analysis Error</h3>
-        <p className={styles.errorMessage}>{error}</p>
+        {error.name && <span className={styles.errorType}>Error Type: {error.name}</span>}
+        <p className={styles.errorMessage}>{error.message}</p>
       </div>
     );
   }

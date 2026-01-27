@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PlaceDTO } from "@/domain/types";
 import { useProjectAnalysis } from "@/infrastructure/swr/useProjectAnalysis";
+import type { ToastMessage } from "../ui/Toast";
+import { Toast } from "../ui/Toast";
 import { AnalysisButton } from "./AnalysisButton";
 import { AnalysisResults } from "./AnalysisResults";
 import { MetricsTable } from "./MetricsTable";
@@ -20,33 +22,59 @@ interface PlaceDetailsViewProps {
 }
 
 /**
+ * Maps error name to user-friendly messages
+ */
+function getErrorMessage(errorName: string | null): string | null {
+  if (!errorName) return null;
+
+  const errorMap: Record<string, string> = {
+    AnalyzesValidationError: "Invalid request, check inputs",
+    AnalyzesServerError: "Server error, try again later",
+    AnalyzesTimeout: "Request timed out, retry",
+    AnalyzesNetworkError: "Network issue, check connection",
+  };
+
+  return errorMap[errorName] || null;
+}
+
+/**
  * PlaceDetailsView Component
  * Orchestrates the layout of place details including name, description, map, metrics, and analysis
  * Uses CSS Grid for responsive layout (2 columns on desktop, 1 on mobile)
  */
 export function PlaceDetailsView({ place }: PlaceDetailsViewProps) {
   const { trigger, isMutating, data, error } = useProjectAnalysis(place.id);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  // Show error toast when analysis error occurs
+  useEffect(() => {
+    if (error) {
+      const userMessage = getErrorMessage(error.name) || error.message;
+      setToast({
+        id: `analysis-error-${Date.now()}`,
+        type: "error",
+        message: userMessage,
+      });
+    }
+  }, [error]);
 
   const handleRunAnalysis = useCallback(async () => {
     try {
       await trigger();
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Failed to run analysis";
-      setToastMessage(errorMsg);
-      // Auto-dismiss toast after 3 seconds
-      setTimeout(() => setToastMessage(null), 3000);
+      setToast({
+        id: `analysis-error-${Date.now()}`,
+        type: "error",
+        message: errorMsg,
+      });
     }
   }, [trigger]);
 
   return (
     <article className={styles.container}>
       {/* Toast notification for errors */}
-      {toastMessage && (
-        <div className={styles.toast} role="alert" aria-live="polite">
-          <span className={styles.toastContent}>{toastMessage}</span>
-        </div>
-      )}
+      <Toast toast={toast} />
 
       {/* Header Section */}
       <header className={styles.header}>

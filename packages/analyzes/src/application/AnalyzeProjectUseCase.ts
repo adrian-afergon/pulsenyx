@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Analysis } from "../domain/Analysis.js";
 import {
   type AnalysisExecutionError,
@@ -22,9 +22,9 @@ export class AnalyzeProjectUseCase {
   private readonly logger = new Logger(AnalyzeProjectUseCase.name);
 
   constructor(
-    private readonly projectRepository: ProjectRepository,
-    private readonly analysisExecutor: AnalysisExecutor
-  ) {}
+    @Inject('ProjectRepository') private readonly projectRepository: ProjectRepository,
+    @Inject('AnalysisExecutor') private readonly analysisExecutor: AnalysisExecutor
+  ) { }
 
   async execute(
     command: AnalyzeProjectCommand

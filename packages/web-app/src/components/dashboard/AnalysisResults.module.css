@@ -91,6 +91,15 @@
   color: #991b1b;
 }
 
+.errorType {
+  display: block;
+  margin: 0 0 0.5rem 0;
+  font-size: 0.75rem;
+  font-family: "Courier New", monospace;
+  color: #7f1d1d;
+  font-weight: 500;
+}
+
 .errorMessage {
   margin: 0.5rem 0;
   font-size: 0.875rem;

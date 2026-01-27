@@ -317,7 +317,7 @@ describe("HttpAnalyzesService", () => {
         expect(result.value.output).toBe(analysisOutput);
       }
       expect(global.fetch).toHaveBeenCalledWith(
-        `http://localhost:3001/projects/${projectId}/analysis`,
+        `http://localhost:3001/project/${projectId}/analysis`,
         expect.objectContaining({
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -438,6 +438,117 @@ describe("HttpAnalyzesService", () => {
       expect(result.isRight()).toBe(true);
       if (result.isRight() && result.value.status === "success") {
         expect(result.value.metadata).toEqual(metadata);
+      }
+    });
+
+    it("should parse NestJS envelope format with complete metadata", async () => {
+      const projectId = "project-123";
+      const mockResponse = {
+        statusCode: 200,
+        data: {
+          projectId: "550e8400-e29b-41d4-a716-446655440000",
+          executedAt: "2026-01-27T10:30:00.000Z",
+          duration: 1500,
+          output: "Analysis complete",
+        },
+        message: "Analysis completed successfully",
+      };
+
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce(mockResponse),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "success") {
+        expect(result.value.output).toBe("Analysis complete");
+        expect(result.value.metadata).toEqual({
+          duration: 1500,
+          executedAt: "2026-01-27T10:30:00.000Z",
+          projectId: "550e8400-e29b-41d4-a716-446655440000",
+        });
+      }
+    });
+
+    it("should handle NestJS envelope with JSON output as string", async () => {
+      const projectId = "project-123";
+      const jsonOutput = '{"metrics": {"temperature": 22.5}}';
+      const mockResponse = {
+        statusCode: 200,
+        data: {
+          projectId: "project-id",
+          executedAt: "2026-01-27T10:30:00.000Z",
+          duration: 2000,
+          output: jsonOutput,
+        },
+        message: "Analysis completed successfully",
+      };
+
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce(mockResponse),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "success") {
+        expect(result.value.output).toBe(jsonOutput);
+      }
+    });
+
+    it("should handle NestJS envelope with object output and stringify it", async () => {
+      const projectId = "project-123";
+      const outputObject = { metrics: { temperature: 22.5, humidity: 65 } };
+      const mockResponse = {
+        statusCode: 200,
+        data: {
+          projectId: "project-id",
+          executedAt: "2026-01-27T10:30:00.000Z",
+          duration: 1500,
+          output: outputObject,
+        },
+        message: "Analysis completed successfully",
+      };
+
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce(mockResponse),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight() && result.value.status === "success") {
+        expect(result.value.output).toBe(JSON.stringify(outputObject, null, 2));
+      }
+    });
+
+    it("should validate NestJS envelope structure and reject invalid format", async () => {
+      const projectId = "project-123";
+      const invalidResponse = {
+        statusCode: 200,
+        data: {
+          projectId: "project-id",
+          // Missing output field
+          executedAt: "2026-01-27T10:30:00.000Z",
+          duration: 1500,
+        },
+        message: "Invalid response",
+      };
+
+      (global.fetch as any).mockResolvedValueOnce({
+        ok: true,
+        json: vi.fn().mockResolvedValueOnce(invalidResponse),
+      });
+
+      const result = await service.runAnalysis(projectId);
+
+      expect(result.isLeft()).toBe(true);
+      if (result.isLeft()) {
+        expect(result.value.name).toBe("AnalyzesValidationError");
       }
     });
   });

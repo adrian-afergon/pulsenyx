@@ -146,7 +146,7 @@ export class HttpAnalyzesService implements AnalyzesService {
     const timeoutMs = 60000;
     try {
       const response = await this.fetchWithTimeout(
-        `${this.analyzesBaseUrl}/projects/${projectId}/analysis`,
+        `${this.analyzesBaseUrl}/project/${projectId}/analysis`,
         { method: "POST", headers: { "Content-Type": "application/json" } },
         timeoutMs
       );
@@ -156,7 +156,8 @@ export class HttpAnalyzesService implements AnalyzesService {
       }
 
       const data = await response.json();
-      return this.validateAnalysisResult(data);
+      console.log("[HttpAnalyzesService] Raw response:", JSON.stringify(data, null, 2));
+      return this.mapToAnalysisResult(data);
     } catch (error) {
       return this.handleAnalysisNetworkError(error);
     }
@@ -193,17 +194,68 @@ export class HttpAnalyzesService implements AnalyzesService {
   }
 
   /**
-   * Validate analysis result format
+   * Map backend response to AnalysisResult
+   * Expected format: { statusCode: 200, data: { projectId, executedAt, duration, output }, message }
+   * Handles both NestJS envelope format and legacy format
+   *
+   * NestJS Backend Contract:
+   * ```json
+   * {
+   *   "statusCode": 200,
+   *   "data": {
+   *     "projectId": "550e8400-e29b-41d4-a716-446655440000",
+   *     "executedAt": "2026-01-27T10:30:00.000Z",
+   *     "duration": 1234,
+   *     "output": "{\n  \"metrics\": {...}\n}"
+   *   },
+   *   "message": "Analysis completed successfully"
+   * }
+   * ```
+   *
+   * @param data - Raw response from backend
+   * @returns Either<AnalyzesValidationError, AnalysisResult>
    */
-  private validateAnalysisResult(data: unknown): Either<any, AnalysisResult> {
+  private mapToAnalysisResult(data: any): Either<any, AnalysisResult> {
+    // Check for the backend response format: { statusCode, data: { ... }, message }
+    if (
+      data &&
+      typeof data === "object" &&
+      data.data &&
+      typeof data.data === "object" &&
+      "output" in data.data
+    ) {
+      const backendData = data.data;
+      const result: AnalysisResult = {
+        status: "success",
+        output:
+          typeof backendData.output === "string"
+            ? backendData.output
+            : JSON.stringify(backendData.output, null, 2),
+        metadata: {
+          duration: backendData.duration,
+          executedAt: backendData.executedAt,
+          projectId: backendData.projectId,
+        },
+      };
+      console.log("[HttpAnalyzesService] Successfully parsed NestJS envelope format");
+      return EitherModule.right(result);
+    }
+
+    // Legacy check or unexpected format
     if (
       typeof data === "object" &&
       data !== null &&
       "status" in data &&
       (data.status === "success" || data.status === "error")
     ) {
+      console.log("[HttpAnalyzesService] Parsed legacy format");
       return EitherModule.right(data as AnalysisResult);
     }
+
+    console.error(
+      "Invalid analysis result format. Expected envelope with data. Received:",
+      JSON.stringify(data, null, 2)
+    );
     return EitherModule.left(new AnalyzesValidationError("Invalid analysis result format"));
   }
 
