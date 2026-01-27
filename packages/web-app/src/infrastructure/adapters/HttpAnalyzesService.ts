@@ -25,19 +25,56 @@ export class HttpAnalyzesService implements AnalyzesService {
     this.timeoutMs = timeoutMs;
   }
 
+  /**
+   * Parse CSV metrics string to Record object
+   * @param csvData - CSV string with header row followed by data rows
+   * @returns Record with key-value pairs from first two columns
+   */
+  private parseMetricsCsv(csvData: string): Record<string, number | string> {
+    const rows = csvData
+      .trim()
+      .split("\n")
+      .filter((row) => row.trim().length > 0);
+
+    // Return empty object if only header or empty
+    if (rows.length < 2) {
+      return {};
+    }
+
+    const result: Record<string, number | string> = {};
+
+    // Skip first row (header) and process remaining rows
+    for (let i = 1; i < rows.length; i++) {
+      const columns = rows[i].split(",");
+      if (columns.length < 2) {
+        continue;
+      }
+
+      const key = columns[0].trim();
+      const valueStr = columns[1].trim();
+
+      // Try to convert to number if it's numeric
+      const value = /^-?\d+\.?\d*$/.test(valueStr) ? Number(valueStr) : valueStr;
+
+      result[key] = value;
+    }
+
+    return result;
+  }
+
   async createProject(place: Place, metricsData: string): Promise<Either<Error, void>> {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
-
       try {
+        const metricsObject = this.parseMetricsCsv(metricsData);
         const requestBody = {
           placeId: place.id,
           placeName: place.name,
           placeDescription: place.description,
           latitude: place.coordinates.latitude,
           longitude: place.coordinates.longitude,
-          metricsData,
+          metrics: metricsObject,
         };
 
         const response = await fetch(`${this.analyzesBaseUrl}/project`, {
