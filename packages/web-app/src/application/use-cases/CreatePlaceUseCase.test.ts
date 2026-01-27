@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CreatePlaceUseCase } from "@/application/use-cases/CreatePlaceUseCase";
+import type { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
 import { PlaceVisibility } from "@/domain/PlaceVisibility";
+import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
 import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
 import { MockPlaceAdapter } from "@/infrastructure/adapters/MockPlaceAdapter";
 import { Either } from "@/infrastructure/Either";
@@ -27,16 +29,34 @@ class MockMetricsRepository implements MetricsRepository {
   }
 }
 
+// Mock AnalyzesService implementation
+class MockAnalyzesService implements AnalyzesService {
+  private shouldFail = false;
+
+  setShouldFail(fail: boolean) {
+    this.shouldFail = fail;
+  }
+
+  async createProject(_place: Place, _metricsData: string): Promise<Either<Error, void>> {
+    if (this.shouldFail) {
+      return Either.left(new Error("Failed to create analysis project"));
+    }
+    return Either.right(void 0);
+  }
+}
+
 describe("CreatePlaceUseCase", () => {
   let useCase: CreatePlaceUseCase;
   let placeRepository: MockPlaceAdapter;
   let metricsRepository: MockMetricsRepository;
+  let analyzesService: MockAnalyzesService;
   const userId = "test-user-123";
 
   beforeEach(() => {
     placeRepository = new MockPlaceAdapter();
     metricsRepository = new MockMetricsRepository();
-    useCase = new CreatePlaceUseCase(placeRepository, metricsRepository);
+    analyzesService = new MockAnalyzesService();
+    useCase = new CreatePlaceUseCase(placeRepository, metricsRepository, analyzesService);
   });
 
   describe("execute", () => {
@@ -248,6 +268,74 @@ describe("CreatePlaceUseCase", () => {
         const dto = place.toDTO();
         expect(dto.metricsData).toBeDefined();
       }
+    });
+
+    it("should set place status to PROJECT_CREATION_FAILED when analyzes service fails", async () => {
+      analyzesService.setShouldFail(true);
+
+      const input = {
+        name: "Analysis Failure Place",
+        description: "Testing analysis failure handling",
+        latitude: 40.7128,
+        longitude: -74.006,
+        visibility: PlaceVisibility.PUBLIC,
+      };
+
+      const result = await useCase.execute(input, userId);
+
+      expect(result.isRight()).toBe(true);
+      if (result.isRight()) {
+        const place = result.value;
+        expect(place.status).toBe(PlaceStatus.PROJECT_CREATION_FAILED);
+        expect(place.metricsData).toBeDefined();
+      }
+    });
+
+    it("should save place with PROJECT_CREATION_FAILED status on analyzes service failure", async () => {
+      analyzesService.setShouldFail(true);
+
+      const input = {
+        name: "Saved Failed Analysis Place",
+        description: "Testing failed analysis persistence",
+        latitude: 40.7128,
+        longitude: -74.006,
+        visibility: PlaceVisibility.PUBLIC,
+      };
+
+      const createResult = await useCase.execute(input, userId);
+
+      expect(createResult.isRight()).toBe(true);
+
+      if (createResult.isRight()) {
+        const createdPlace = createResult.value;
+        // Verify the place was saved with PROJECT_CREATION_FAILED status
+        const userPlacesResult = await placeRepository.getUserPlaces(userId);
+
+        expect(userPlacesResult.isRight()).toBe(true);
+        if (userPlacesResult.isRight()) {
+          const userPlaces = userPlacesResult.value;
+          expect(userPlaces.length).toBe(1);
+          expect(userPlaces[0].id).toBe(createdPlace.id);
+          expect(userPlaces[0].status).toBe(PlaceStatus.PROJECT_CREATION_FAILED);
+        }
+      }
+    });
+
+    it("should not propagate analyzes service error to caller on failure", async () => {
+      analyzesService.setShouldFail(true);
+
+      const input = {
+        name: "No Error Propagation Place",
+        description: "Testing error handling gracefully",
+        latitude: 40.7128,
+        longitude: -74.006,
+        visibility: PlaceVisibility.PUBLIC,
+      };
+
+      const result = await useCase.execute(input, userId);
+
+      // Should return Right with PROJECT_CREATION_FAILED status, not propagate error
+      expect(result.isRight()).toBe(true);
     });
   });
 });

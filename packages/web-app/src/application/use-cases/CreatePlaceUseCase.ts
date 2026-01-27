@@ -3,6 +3,7 @@ import { Coordinates } from "@/domain/Coordinates";
 import { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
 import type { PlaceVisibility } from "@/domain/PlaceVisibility";
+import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
 import type { MetricsRepository } from "@/domain/ports/MetricsRepository";
 import type { PlaceRepository } from "@/domain/ports/PlaceRepository";
 import type { Either } from "@/infrastructure/Either";
@@ -26,7 +27,8 @@ export interface CreatePlaceInput {
 export class CreatePlaceUseCase {
   constructor(
     private repository: PlaceRepository,
-    private metricsRepository: MetricsRepository
+    private metricsRepository: MetricsRepository,
+    private analyzesService: AnalyzesService
   ) { }
 
   async execute(input: CreatePlaceInput, userId: string): Promise<Either<Error, Place>> {
@@ -61,7 +63,7 @@ export class CreatePlaceUseCase {
         return EitherModule.left(metricsResult.value);
       }
 
-      // Create updated place with ACTIVE status and metrics data
+      // Call analyzes service to create analysis project
       const metricsData = metricsResult.value;
       place = Place.create(
         id,
@@ -73,7 +75,32 @@ export class CreatePlaceUseCase {
         metricsData
       );
 
-      // Save updated place with metrics
+      const createProjectResult = await this.analyzesService.createProject(place, metricsData);
+      // Handle analyzes service failure gracefully
+      if (createProjectResult.isLeft()) {
+        // Update place status to PROJECT_CREATION_FAILED on error
+        place = Place.create(
+          id,
+          input.name,
+          input.description,
+          PlaceStatus.PROJECT_CREATION_FAILED,
+          coordinates,
+          input.visibility,
+          metricsData
+        );
+
+        // Save updated place with PROJECT_CREATION_FAILED status
+        const failureUpdateResult = await this.repository.save(place, userId);
+
+        if (failureUpdateResult.isLeft()) {
+          return EitherModule.left(failureUpdateResult.value);
+        }
+
+        // Return the place with PROJECT_CREATION_FAILED status without propagating the error
+        return EitherModule.right(place);
+      }
+
+      // Save updated place with metrics after successful analysis
       const updateResult = await this.repository.save(place, userId);
 
       if (updateResult.isLeft()) {

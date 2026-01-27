@@ -1,0 +1,2 @@
+-- This migration has been superseded by rename_analysis_failed_status
+-- No action needed
