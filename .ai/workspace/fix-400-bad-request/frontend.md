@@ -5,28 +5,28 @@
 > validation for empty metrics to prevent unnecessary HTTP requests.
 
 ## Checklist
-- [ ] Rename `placeName` → `name` in requestBody | Context: Backend
+- [x] Rename `placeName` → `name` in requestBody | Context: Backend
       CreateProjectCommand expects `name` not `placeName` | AC: Request
       body uses `name` property
-- [ ] Rename `placeDescription` → `description` in requestBody | Context:
+- [x] Rename `placeDescription` → `description` in requestBody | Context:
       Backend CreateProjectCommand expects `description` not
       `placeDescription` | AC: Request body uses `description` property
-- [ ] Remove `placeId` from requestBody | Context: Backend
+- [x] Remove `placeId` from requestBody | Context: Backend
       CreateProjectCommand does not include `placeId` field | AC: Request
       body excludes `placeId`
-- [ ] Add AnalyzesValidationError class | Context: Need domain error for
+- [x] Add AnalyzesValidationError class | Context: Need domain error for
       client-side validation failures | AC: New error class extends Error
       with `kind` discriminant
-- [ ] Validate metrics object before HTTP request | Context: Empty metrics
+- [x] Validate metrics object before HTTP request | Context: Empty metrics
       `{}` causes backend 400; fail fast on client | AC: Return
       AnalyzesValidationError if metrics empty
-- [ ] Update test: verify request body structure | Context: Tests currently
+- [x] Update test: verify request body structure | Context: Tests currently
       verify old property names (`placeName`, `placeDescription`,
       `placeId`) | AC: Tests assert `name`, `description`, no `placeId`
-- [ ] Add test: empty CSV returns validation error | Context: Empty/
+- [x] Add test: empty CSV returns validation error | Context: Empty/
       header-only CSV should not make HTTP request | AC: Test verifies
       Left(AnalyzesValidationError) without fetch call
-- [ ] Add test: header-only CSV returns validation error | Context: CSV
+- [x] Add test: header-only CSV returns validation error | Context: CSV
       with only headers should fail validation | AC: Test verifies
       Left(AnalyzesValidationError) without fetch call
 

@@ -2,6 +2,7 @@ import {
   AnalyzesNetworkError,
   AnalyzesServerError,
   AnalyzesTimeout,
+  AnalyzesValidationError,
 } from "@/domain/errors/AnalyzesError";
 import type { Place } from "@/domain/Place";
 import type { AnalyzesService } from "@/domain/ports/AnalyzesService";
@@ -73,7 +74,7 @@ export class HttpAnalyzesService implements AnalyzesService {
         if (Object.keys(metricsObject).length === 0) {
           clearTimeout(timeoutId);
           return EitherModule.left(
-            new Error("Metrics validation failed: metrics object cannot be empty")
+            new AnalyzesValidationError("Metrics validation failed: metrics object cannot be empty")
           );
         }
 

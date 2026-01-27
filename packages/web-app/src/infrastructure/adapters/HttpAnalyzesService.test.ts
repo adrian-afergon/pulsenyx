@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Coordinates } from "@/domain/Coordinates";
+import { AnalyzesValidationError } from "@/domain/errors/AnalyzesError";
 import { Place } from "@/domain/Place";
 import { PlaceStatus } from "@/domain/PlaceStatus";
 import { PlaceVisibility } from "@/domain/PlaceVisibility";
@@ -150,8 +151,11 @@ describe("HttpAnalyzesService", () => {
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
+        expect(result.value).toBeInstanceOf(AnalyzesValidationError);
         expect(result.value.message).toContain("metrics object cannot be empty");
       }
+      // Verify fetch was not called
+      expect(global.fetch).not.toHaveBeenCalled();
     });
 
     it("should return Left(error) for empty CSV", async () => {
@@ -161,8 +165,11 @@ describe("HttpAnalyzesService", () => {
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
+        expect(result.value).toBeInstanceOf(AnalyzesValidationError);
         expect(result.value.message).toContain("metrics object cannot be empty");
       }
+      // Verify fetch was not called
+      expect(global.fetch).not.toHaveBeenCalled();
     });
 
     it("should handle whitespace in keys and values", async () => {

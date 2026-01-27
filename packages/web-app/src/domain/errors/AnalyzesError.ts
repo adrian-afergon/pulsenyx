@@ -36,7 +36,20 @@ export class AnalyzesServerError extends Error {
   }
 }
 
-export type AnalyzesError = AnalyzesNetworkError | AnalyzesTimeout | AnalyzesServerError;
+export class AnalyzesValidationError extends Error {
+  readonly kind = "AnalyzesValidationError" as const;
+
+  constructor(message: string = "Analyzes validation error occurred") {
+    super(message);
+    this.name = "AnalyzesValidationError";
+  }
+}
+
+export type AnalyzesError =
+  | AnalyzesNetworkError
+  | AnalyzesTimeout
+  | AnalyzesServerError
+  | AnalyzesValidationError;
 
 /**
  * Type guard to check if error is an AnalyzesError
@@ -45,6 +58,7 @@ export function isAnalyzesError(error: unknown): error is AnalyzesError {
   return (
     error instanceof AnalyzesNetworkError ||
     error instanceof AnalyzesTimeout ||
-    error instanceof AnalyzesServerError
+    error instanceof AnalyzesServerError ||
+    error instanceof AnalyzesValidationError
   );
 }
