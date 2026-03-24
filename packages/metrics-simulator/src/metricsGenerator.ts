@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import type { MonthlyTemperature } from "./openMeteoClient.js";
 
 interface EcosystemRecord {
   month: string;
@@ -9,35 +10,19 @@ interface EcosystemRecord {
 }
 
 /**
- * Generate fake ecosystem metrics for a year (12 months)
+ * Generate ecosystem metrics using real monthly temperatures
  * Returns CSV format with columns: month, population, noise, pollution, temperature
  */
-export function generateEcosystemMetrics(): string {
+export function generateEcosystemMetrics(monthlyTemperatures: MonthlyTemperature[]): string {
   const records: EcosystemRecord[] = [];
 
-  // Generate 12 months of data
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
-  for (const month of months) {
+  for (const { month, temperature } of monthlyTemperatures) {
     records.push({
       month,
       population: faker.number.int({ min: 10000, max: 50000 }),
       noise: faker.number.float({ min: 30, max: 90, precision: 0.1 }),
       pollution: faker.number.float({ min: 20, max: 150, precision: 0.1 }),
-      temperature: faker.number.float({ min: -20, max: 40, precision: 0.1 }),
+      temperature,
     });
   }
 

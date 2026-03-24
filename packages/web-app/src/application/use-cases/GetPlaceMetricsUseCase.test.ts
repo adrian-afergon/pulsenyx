@@ -22,7 +22,9 @@ class MockMetricsRepository implements MetricsRepository {
   }
 
   async getMetricsForPlace(
-    _placeId: string
+    _placeId: string,
+    _latitude: number,
+    _longitude: number
   ): Promise<import("@/infrastructure/Either").Either<Error, string>> {
     if (this.shouldFail) {
       if (this.errorType === "timeout") {
@@ -47,7 +49,7 @@ describe("GetPlaceMetricsUseCase", () => {
     it("should return CSV data for valid placeId", async () => {
       mockRepository.setResponseData("timestamp,value\n2024-01-25T10:00:00Z,42");
 
-      const result = await useCase.execute("place-123");
+      const result = await useCase.execute("place-123", 40.7128, -74.006);
 
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {
@@ -56,7 +58,7 @@ describe("GetPlaceMetricsUseCase", () => {
     });
 
     it("should return InvalidPlaceId error for empty placeId", async () => {
-      const result = await useCase.execute("");
+      const result = await useCase.execute("", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -66,7 +68,7 @@ describe("GetPlaceMetricsUseCase", () => {
     });
 
     it("should return InvalidPlaceId error for whitespace-only placeId", async () => {
-      const result = await useCase.execute("   ");
+      const result = await useCase.execute("   ", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -76,7 +78,7 @@ describe("GetPlaceMetricsUseCase", () => {
     });
 
     it("should return InvalidPlaceId error for null-like placeId", async () => {
-      const result = await useCase.execute(null as any);
+      const result = await useCase.execute(null as any, 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -87,7 +89,7 @@ describe("GetPlaceMetricsUseCase", () => {
     it("should propagate NetworkError from repository", async () => {
       mockRepository.setShouldFail(true, "network");
 
-      const result = await useCase.execute("place-123");
+      const result = await useCase.execute("place-123", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -98,7 +100,7 @@ describe("GetPlaceMetricsUseCase", () => {
     it("should propagate SimulatorTimeout from repository", async () => {
       mockRepository.setShouldFail(true, "timeout");
 
-      const result = await useCase.execute("place-123");
+      const result = await useCase.execute("place-123", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -109,7 +111,7 @@ describe("GetPlaceMetricsUseCase", () => {
     it("should handle valid placeId with alphanumeric characters", async () => {
       mockRepository.setResponseData("data1,data2");
 
-      const result = await useCase.execute("place-abc123-xyz");
+      const result = await useCase.execute("place-abc123-xyz", 40.7128, -74.006);
 
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {
@@ -121,7 +123,7 @@ describe("GetPlaceMetricsUseCase", () => {
       const validIds = ["place_123", "place-456", "place.789", "placeXYZ"];
 
       for (const placeId of validIds) {
-        const result = await useCase.execute(placeId);
+        const result = await useCase.execute(placeId, 40.7128, -74.006);
         expect(result.isRight()).toBe(true);
       }
     });
@@ -130,7 +132,7 @@ describe("GetPlaceMetricsUseCase", () => {
       const testData = "col1,col2,col3\nval1,val2,val3";
       mockRepository.setResponseData(testData);
 
-      const result = await useCase.execute("test-place");
+      const result = await useCase.execute("test-place", 40.7128, -74.006);
 
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {

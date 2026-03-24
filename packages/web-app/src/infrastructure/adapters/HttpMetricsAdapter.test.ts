@@ -21,7 +21,7 @@ describe("HttpMetricsAdapter", () => {
         text: vi.fn().mockResolvedValueOnce(csvData),
       });
 
-      const result = await adapter.getMetricsForPlace("place-123");
+      const result = await adapter.getMetricsForPlace("place-123", 40.7128, -74.006);
 
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {
@@ -36,7 +36,7 @@ describe("HttpMetricsAdapter", () => {
         text: vi.fn().mockResolvedValueOnce("Internal Server Error"),
       });
 
-      const result = await adapter.getMetricsForPlace("place-123");
+      const result = await adapter.getMetricsForPlace("place-123", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -50,7 +50,7 @@ describe("HttpMetricsAdapter", () => {
       abortError.name = "AbortError";
       (global.fetch as any).mockRejectedValueOnce(abortError);
 
-      const result = await adapter.getMetricsForPlace("place-123");
+      const result = await adapter.getMetricsForPlace("place-123", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -63,7 +63,7 @@ describe("HttpMetricsAdapter", () => {
       const networkError = new TypeError("Failed to fetch");
       (global.fetch as any).mockRejectedValueOnce(networkError);
 
-      const result = await adapter.getMetricsForPlace("place-123");
+      const result = await adapter.getMetricsForPlace("place-123", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -78,7 +78,7 @@ describe("HttpMetricsAdapter", () => {
       abortError.name = "AbortError";
       (global.fetch as any).mockRejectedValueOnce(abortError);
 
-      const result = await adapter2.getMetricsForPlace("place-123");
+      const result = await adapter2.getMetricsForPlace("place-123", 40.7128, -74.006);
 
       expect(result.isLeft()).toBe(true);
       if (result.isLeft()) {
@@ -87,14 +87,14 @@ describe("HttpMetricsAdapter", () => {
       }
     });
 
-    it("should POST to correct endpoint with placeId", async () => {
+    it("should POST to correct endpoint with placeId and coordinates", async () => {
       const csvData = "test,data";
       (global.fetch as any).mockResolvedValueOnce({
         ok: true,
         text: vi.fn().mockResolvedValueOnce(csvData),
       });
 
-      await adapter.getMetricsForPlace("place-456");
+      await adapter.getMetricsForPlace("place-456", 40.7128, -74.006);
 
       expect(global.fetch).toHaveBeenCalledWith(
         "http://test-simulator:4000/metrics",
@@ -103,7 +103,7 @@ describe("HttpMetricsAdapter", () => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ placeId: "place-456" }),
+          body: JSON.stringify({ placeId: "place-456", latitude: 40.7128, longitude: -74.006 }),
         })
       );
     });
@@ -114,7 +114,7 @@ describe("HttpMetricsAdapter", () => {
         text: vi.fn().mockResolvedValueOnce(""),
       });
 
-      const result = await adapter.getMetricsForPlace("place-123");
+      const result = await adapter.getMetricsForPlace("place-123", 40.7128, -74.006);
 
       expect(result.isRight()).toBe(true);
       if (result.isRight()) {

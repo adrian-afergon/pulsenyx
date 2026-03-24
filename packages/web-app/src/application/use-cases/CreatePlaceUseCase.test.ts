@@ -21,7 +21,7 @@ class MockMetricsRepository implements MetricsRepository {
     this.metricsData = data;
   }
 
-  async getMetricsForPlace(_placeId: string): Promise<Either<Error, string>> {
+  async getMetricsForPlace(_placeId: string, _latitude: number, _longitude: number): Promise<Either<Error, string>> {
     if (this.shouldFail) {
       return Either.left(new Error("Failed to fetch metrics"));
     }

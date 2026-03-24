@@ -12,7 +12,7 @@ import { Either as EitherModule } from "../../infrastructure/Either";
 export class GetPlaceMetricsUseCase {
   constructor(private repository: MetricsRepository) {}
 
-  async execute(placeId: string): Promise<Either<MetricsError, string>> {
+  async execute(placeId: string, latitude: number, longitude: number): Promise<Either<MetricsError, string>> {
     try {
       // Validate placeId format
       if (!this.isValidPlaceId(placeId)) {
@@ -20,7 +20,7 @@ export class GetPlaceMetricsUseCase {
       }
 
       // Call repository to get metrics
-      const result = await this.repository.getMetricsForPlace(placeId);
+      const result = await this.repository.getMetricsForPlace(placeId, latitude, longitude);
 
       if (result.isLeft()) {
         // The repository returns generic Error, but we know it should be MetricsError

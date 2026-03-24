@@ -20,7 +20,7 @@ export class HttpMetricsAdapter implements MetricsRepository {
     this.timeoutMs = timeoutMs;
   }
 
-  async getMetricsForPlace(placeId: string): Promise<Either<Error, string>> {
+  async getMetricsForPlace(placeId: string, latitude: number, longitude: number): Promise<Either<Error, string>> {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
@@ -31,7 +31,7 @@ export class HttpMetricsAdapter implements MetricsRepository {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ placeId }),
+          body: JSON.stringify({ placeId, latitude, longitude }),
           signal: controller.signal,
         });
 
