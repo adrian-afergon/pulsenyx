@@ -10,6 +10,7 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "lefthook install",
     "dev": "concurrently npm:dev:*",
     "dev:web": "npm run dev -w @pulsenyx/web-app",
     "dev:metrics": "npm run dev -w @pulsenyx/metrics-simulator",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.3.12",
     "@types/node": "25.0.10",
+    "lefthook": "^2.1.4",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   },
