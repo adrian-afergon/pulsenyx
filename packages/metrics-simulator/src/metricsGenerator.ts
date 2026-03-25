@@ -9,35 +9,23 @@ interface EcosystemRecord {
 }
 
 /**
- * Generate fake ecosystem metrics for a year (12 months)
+ * Generate ecosystem metrics for a year (12 months).
+ * Temperature values are real (from Open Meteo); the rest are simulated.
  * Returns CSV format with columns: month, population, noise, pollution, temperature
  */
-export function generateEcosystemMetrics(): string {
+export function generateEcosystemMetrics(
+  monthlyTemperatures: number[],
+  monthNames: string[]
+): string {
   const records: EcosystemRecord[] = [];
 
-  // Generate 12 months of data
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
-  for (const month of months) {
+  for (let i = 0; i < 12; i++) {
     records.push({
-      month,
+      month: monthNames[i],
       population: faker.number.int({ min: 10000, max: 50000 }),
       noise: faker.number.float({ min: 30, max: 90, precision: 0.1 }),
       pollution: faker.number.float({ min: 20, max: 150, precision: 0.1 }),
-      temperature: faker.number.float({ min: -20, max: 40, precision: 0.1 }),
+      temperature: monthlyTemperatures[i],
     });
   }
 

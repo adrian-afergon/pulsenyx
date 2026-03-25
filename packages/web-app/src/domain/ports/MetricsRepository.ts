@@ -5,5 +5,5 @@ import type { Either } from "@/infrastructure/Either";
  * Defines the boundary for metrics data access following hexagonal architecture
  */
 export interface MetricsRepository {
-  getMetricsForPlace(placeId: string): Promise<Either<Error, string>>;
+  getMetricsForPlace(placeId: string, latitude: number, longitude: number): Promise<Either<Error, string>>;
 }

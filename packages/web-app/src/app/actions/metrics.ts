@@ -11,7 +11,9 @@ import type { SerializedResult } from "@/infrastructure/serialization";
  * Validates session, calls use case, and returns serialized result
  */
 export async function requestPlaceMetrics(
-  placeId: string
+  placeId: string,
+  latitude: number,
+  longitude: number
 ): Promise<SerializedResult<PlaceMetricsDTO>> {
   // Validate session
   const session = await auth();
@@ -31,7 +33,7 @@ export async function requestPlaceMetrics(
     const useCase = new GetPlaceMetricsUseCase(adapter);
 
     // Execute use case
-    const result = await useCase.execute(placeId);
+    const result = await useCase.execute(placeId, latitude, longitude);
 
     // Serialize Either result
     if (result.isRight()) {

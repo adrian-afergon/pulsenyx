@@ -57,7 +57,11 @@ export class CreatePlaceUseCase {
       }
 
       // Fetch metrics for the place
-      const metricsResult = await this.metricsRepository.getMetricsForPlace(id);
+      const metricsResult = await this.metricsRepository.getMetricsForPlace(
+        id,
+        coordinates.latitude,
+        coordinates.longitude
+      );
 
       if (metricsResult.isLeft()) {
         return EitherModule.left(metricsResult.value);
