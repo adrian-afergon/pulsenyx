@@ -2,3 +2,8 @@ pre-commit:
   commands:
     biome-check:
       run: npx biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true
+
+pre-push:
+  commands:
+    test:
+      run: npm test --workspaces --if-present
